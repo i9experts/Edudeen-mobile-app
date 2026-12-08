@@ -462,6 +462,7 @@ class AuthController extends BaseController {
   /// The server's own message when it sent one (e.g. "did not share a verified
   /// email address. Please sign up with email instead."), else a generic one.
   String _socialErrorMessage(Object? e, String provider) {
+    if (e is SocialAuthException) return e.message;
     if (e is DioException) {
       final apiMessage = ApiError.fromDio(e);
       if (apiMessage != null) return apiMessage;
