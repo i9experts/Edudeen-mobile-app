@@ -7,9 +7,12 @@ import 'package:book_store_app/app/data/repositories/store_banner_repository.dar
 import 'package:book_store_app/app/data/repositories/storefront_repository.dart';
 import 'package:book_store_app/app/modules/category/models/product_model.dart';
 import 'package:book_store_app/app/modules/profile/controllers/profile_controller.dart';
+import 'package:book_store_app/app/components/custom_confirm_dialog.dart';
+import 'package:book_store_app/app/components/report_content_sheet.dart';
+import 'package:book_store_app/app/modules/home/controllers/home_controller.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
 import 'package:book_store_app/utils/toast_util.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -313,5 +316,69 @@ class SellerStorefrontController extends GetxController {
     final desc = (s.description ?? '').trim();
     final text = desc.isNotEmpty ? '${s.name} — $desc' : 'Check out ${s.name}\'s store!';
     SharePlus.instance.share(ShareParams(text: text, subject: s.name));
+  }
+
+  // ── Moderation (App Store guideline 1.2) ─────────────────────────────────
+
+  void openMoreMenu() {
+    Get.bottomSheet(
+      SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.block_rounded),
+              title: Text('Block seller'.tr),
+              subtitle: Text('You will no longer get messages from this seller.'.tr),
+              onTap: () {
+                Get.back();
+                blockSeller();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.flag_outlined),
+              title: Text('Report seller'.tr),
+              onTap: () {
+                Get.back();
+                reportSeller();
+              },
+            ),
+          ],
+        ),
+      ),
+      backgroundColor: Get.theme.colorScheme.surface,
+    );
+  }
+
+  void reportSeller() {
+    final s = store.value;
+    if (s == null) return;
+    ReportContentSheet.open(title: 'Report this seller', targetType: 'seller', targetId: s.sellerId.isNotEmpty ? s.sellerId : s.storeId);
+  }
+
+  Future<void> blockSeller() async {
+    final s = store.value;
+    if (s == null || s.sellerId.isEmpty) return;
+    if (!await AuthGateService.instance.requireAuth(message: 'Login to block a seller.')) return;
+    await Get.dialog<void>(
+      Builder(
+        builder: (ctx) => CustomConfirmDialog(
+          title: 'Block ${s.name}?'.tr,
+          message: 'You will no longer receive messages from this seller, and their store and products will be hidden.'.tr,
+          confirmLabel: 'Block'.tr,
+          confirmColor: Colors.red,
+          onConfirm: () async {
+            Navigator.pop(ctx);
+            final ok = await _messagingRepo.blockUser(targetId: s.sellerId);
+            if (!ok) return;
+            ToastUtil.showToast('Seller blocked.'.tr);
+            Get.back(); // leave the blocked store's page
+            if (Get.isRegistered<HomeController>()) {
+              Get.find<HomeController>().refreshHome();
+            }
+          },
+        ),
+      ),
+    );
   }
 }
