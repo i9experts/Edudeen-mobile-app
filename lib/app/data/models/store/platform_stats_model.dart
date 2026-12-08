@@ -6,6 +6,7 @@
 class PlatformStatsModel {
   final int sellersCount;
   final int storesCount;
+  final int productsCount;
   final double gmv;
   final double avgRating;
   final int ratingCount;
@@ -13,6 +14,7 @@ class PlatformStatsModel {
   const PlatformStatsModel({
     required this.sellersCount,
     required this.storesCount,
+    this.productsCount = 0,
     required this.gmv,
     required this.avgRating,
     required this.ratingCount,
@@ -22,6 +24,7 @@ class PlatformStatsModel {
     return PlatformStatsModel(
       sellersCount: (json['sellersCount'] as num?)?.toInt() ?? 0,
       storesCount: (json['storesCount'] as num?)?.toInt() ?? 0,
+      productsCount: (json['productsCount'] as num?)?.toInt() ?? 0,
       gmv: (json['gmv'] as num?)?.toDouble() ?? 0,
       avgRating: (json['avgRating'] as num?)?.toDouble() ?? 0,
       ratingCount: (json['ratingCount'] as num?)?.toInt() ?? 0,

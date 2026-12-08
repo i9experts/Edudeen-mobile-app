@@ -15,10 +15,14 @@ class ApiConstants {
 
   /// The URL a build talks to: the define if given; otherwise production for
   /// release builds only and the local API for debug/profile builds.
-  static String resolveBaseUrl({required String define, required bool release}) =>
-      define.isNotEmpty ? define : (release ? productionUrl : localUrl);
+  static String resolveBaseUrl({
+    required String define,
+    required bool release,
+  }) => define.isNotEmpty ? define : (release ? productionUrl : localUrl);
 
-  static const String baseUrl = _define != '' ? _define : (kReleaseMode ? productionUrl : localUrl);
+  static const String baseUrl = _define != ''
+      ? _define
+      : (kReleaseMode ? productionUrl : localUrl);
   static const String apiPrefix = "$baseUrl/api";
 
   /// True when the build still points at the production API.
@@ -38,6 +42,7 @@ class ApiConstants {
       );
     }
   }
+
   // Timeouts
   static const int connectTimeout = 30000; // 30 seconds
   static const int receiveTimeout = 30000;
@@ -57,7 +62,8 @@ class ApiConstants {
   // the other role: {success, message, data:{user, token}} (verified live).
   static const String becomeSeller = "$apiPrefix/auth/become-seller";
   static const String switchToBuyer = "$apiPrefix/auth/switch-to-buyer";
-  static const String createBuyerAccount = "$apiPrefix/auth/create-buyer-account";
+  static const String createBuyerAccount =
+      "$apiPrefix/auth/create-buyer-account";
   static const String freeTrialEligibility =
       "$apiPrefix/platform-plans/free-trial-eligibility";
   static const String logout = "$apiPrefix/auth/logout";
@@ -82,8 +88,10 @@ class ApiConstants {
   static const String onboardingSlides = "$apiPrefix/onboarding-slides";
 
   // ── Platform config (public, never blocked by maintenance) ─────────────
-  static const String platformConfigPublic = "$apiPrefix/platform-config/public";
-  static const String maintenanceStatus = "$apiPrefix/platform-config/maintenance";
+  static const String platformConfigPublic =
+      "$apiPrefix/platform-config/public";
+  static const String maintenanceStatus =
+      "$apiPrefix/platform-config/maintenance";
 
   // ── Support chatbot (docs §5.15) ───────────────────────────────────────
   static const String chatbotMessage = "$apiPrefix/chatbot/message";
@@ -94,39 +102,51 @@ class ApiConstants {
   // ── Library / courses (docs §5.9, §5.10) ───────────────────────────────
   static const String myCourses = "$apiPrefix/courses/mine";
   // Buyer course player + certificates (B1/B2, backend 5adba44).
-  static String courseLearn(String idOrSlug) => "$apiPrefix/courses/learn/$idOrSlug";
-  static String courseLesson(String idOrSlug, String lessonId) => "$apiPrefix/courses/learn/$idOrSlug/lessons/$lessonId";
+  static String courseLearn(String idOrSlug) =>
+      "$apiPrefix/courses/learn/$idOrSlug";
+  static String courseLesson(String idOrSlug, String lessonId) =>
+      "$apiPrefix/courses/learn/$idOrSlug/lessons/$lessonId";
   static String courseLessonComplete(String idOrSlug, String lessonId) =>
       "$apiPrefix/courses/learn/$idOrSlug/lessons/$lessonId/complete";
-  static String courseCertificateDetails(String idOrSlug) => "$apiPrefix/courses/learn/$idOrSlug/certificate-details";
-  static String courseCertificate(String code) => "$apiPrefix/courses/certificates/${Uri.encodeComponent(code)}";
+  static String courseCertificateDetails(String idOrSlug) =>
+      "$apiPrefix/courses/learn/$idOrSlug/certificate-details";
+  static String courseCertificate(String code) =>
+      "$apiPrefix/courses/certificates/${Uri.encodeComponent(code)}";
   // Edudeen Premium (B3).
   static const String premiumPlans = "$apiPrefix/premium/plans";
   // My children (B4): GET / POST, PATCH / DELETE :id.
   static const String children = "$apiPrefix/children";
   // Wishlist share + referrals (B6, src/retention).
-  static String wishlistShare(String path) => path.isEmpty ? "$apiPrefix/wishlist-share" : "$apiPrefix/wishlist-share/$path";
+  static String wishlistShare(String path) => path.isEmpty
+      ? "$apiPrefix/wishlist-share"
+      : "$apiPrefix/wishlist-share/$path";
   static const String referralsMe = "$apiPrefix/referrals/me";
   static const String referralsApply = "$apiPrefix/referrals/apply";
   static String child(String id) => "$apiPrefix/children/$id";
   static const String premiumMe = "$apiPrefix/premium/me";
   static const String premiumBankDetails = "$apiPrefix/premium/bank-details";
   static const String premiumSubscribe = "$apiPrefix/premium/subscribe";
-  static String premiumProof(String paymentId) => "$apiPrefix/premium/payments/$paymentId/proof";
+  static String premiumProof(String paymentId) =>
+      "$apiPrefix/premium/payments/$paymentId/proof";
   static const String premiumCancel = "$apiPrefix/premium/cancel";
   static const String premiumResume = "$apiPrefix/premium/resume";
   // Deep-linked shelves (R2)
-  static String bundleBySlug(String slug) => "$apiPrefix/bundles/public/${Uri.encodeComponent(slug)}";
-  static String curatedCollection(String slug) => "$apiPrefix/curated-collections/${Uri.encodeComponent(slug)}";
+  static String bundleBySlug(String slug) =>
+      "$apiPrefix/bundles/public/${Uri.encodeComponent(slug)}";
+  static String curatedCollection(String slug) =>
+      "$apiPrefix/curated-collections/${Uri.encodeComponent(slug)}";
   static const String learningPaths = "$apiPrefix/learning-paths";
-  static String learningPath(String slug) => "$apiPrefix/learning-paths/${Uri.encodeComponent(slug)}";
+  static String learningPath(String slug) =>
+      "$apiPrefix/learning-paths/${Uri.encodeComponent(slug)}";
   // Buyer extras (B8)
   static const String buyNow = "$apiPrefix/cart/buy-now";
   static const String deliveryInfo = "$apiPrefix/checkout/delivery-info";
   static const String searchTrending = "$apiPrefix/search/trending";
   static const String freeCheckout = "$apiPrefix/payment/free-checkout";
-  static String downloadZipLink(String orderId, String productId) => "$apiPrefix/orders/download-zip-link/$orderId/$productId";
-  static String premiumDeals(int limit) => "$apiPrefix/products/premium-deals?limit=$limit";
+  static String downloadZipLink(String orderId, String productId) =>
+      "$apiPrefix/orders/download-zip-link/$orderId/$productId";
+  static String premiumDeals(int limit) =>
+      "$apiPrefix/products/premium-deals?limit=$limit";
   // Every purchased digital item, one row per product (backend 5adba44).
   static const String myLibrary = "$apiPrefix/orders/my-library";
   // Seller course builder + students (docs 6.3 / 6.9; checklist #14).
@@ -138,7 +158,8 @@ class ApiConstants {
       "$apiPrefix/courses/seller/$storeId/roster";
   static String sellerStudentsExport(String storeId) =>
       "$apiPrefix/courses/seller/$storeId/roster/export";
-  static const String sellerStartConversation = "$apiPrefix/messaging/seller/start";
+  static const String sellerStartConversation =
+      "$apiPrefix/messaging/seller/start";
 
   // ============ Category Endpoints ============
   static const String categories = "$apiPrefix/categories/category-tree";
@@ -177,13 +198,15 @@ class ApiConstants {
     String url = '$apiPrefix/products/products-by-category';
     List<String> queryParams = [];
     // `class` = a class slug (class-3, o-level, ...): products covering it.
-    if (classLevel != null && classLevel.isNotEmpty) queryParams.add('class=$classLevel');
+    if (classLevel != null && classLevel.isNotEmpty)
+      queryParams.add('class=$classLevel');
 
     if (categoryId != null && categoryId.isNotEmpty) {
       queryParams.add('id=$categoryId');
     }
     // Products that joined a platform sale (docs §5.3).
-    if (campaignId != null && campaignId.isNotEmpty) queryParams.add('campaignId=$campaignId');
+    if (campaignId != null && campaignId.isNotEmpty)
+      queryParams.add('campaignId=$campaignId');
     queryParams.add('page=$page');
     queryParams.add('limit=$limit');
     if (productType != null && productType.isNotEmpty) {
@@ -206,11 +229,15 @@ class ApiConstants {
   }
 
   /// Public, read-only: a store's latest reviews, paged (store page Reviews tab).
-  static String publicStoreReviews(String storeId, {int page = 1, int limit = 10}) =>
-      '$apiPrefix/rating/store/$storeId/reviews?page=$page&limit=$limit';
+  static String publicStoreReviews(
+    String storeId, {
+    int page = 1,
+    int limit = 10,
+  }) => '$apiPrefix/rating/store/$storeId/reviews?page=$page&limit=$limit';
 
   /// Public home shelf: best sellers by units on paid orders.
-  static String bestsellers({int limit = 10}) => '$apiPrefix/products/bestsellers?limit=$limit';
+  static String bestsellers({int limit = 10}) =>
+      '$apiPrefix/products/bestsellers?limit=$limit';
 
   // ============ Address Endpoints ============
   static const String addAdresses = "$baseUrl/address/add-address";
@@ -254,8 +281,10 @@ class ApiConstants {
   static const String myReviews = "$apiPrefix/rating/my-reviews";
   static String editReview(String reviewId) => "$apiPrefix/rating/$reviewId";
   static String deleteReview(String reviewId) => "$apiPrefix/rating/$reviewId";
+
   /// Buyer report of a review (backend fix #6): POST {reasonCode, text?}.
-  static String reportReviewByBuyer(String reviewId) => "$apiPrefix/rating/$reviewId/report-by-buyer";
+  static String reportReviewByBuyer(String reviewId) =>
+      "$apiPrefix/rating/$reviewId/report-by-buyer";
   static String productReviews(String productId) =>
       "$apiPrefix/rating/product/$productId";
   static String reviewHelpful(String reviewId) =>
@@ -328,7 +357,6 @@ class ApiConstants {
   static String storeDashboardSummary(String storeId) =>
       "$apiPrefix/store/$storeId/dashboard-summary";
 
-
   // ============ Public Storefront Endpoints ============
   static String publicStoreBySlug(String slug) =>
       "$apiPrefix/store/public/$slug";
@@ -392,9 +420,14 @@ class ApiConstants {
       "$apiPrefix/orders/seller-returns-all/$storeId";
   // One return/refund with server actions (requestId of a return is
   // "<orderId>:<itemId>", so it is URL-encoded).
-  static String sellerReturnDetail(String storeId, String source, String requestId) =>
+  static String sellerReturnDetail(
+    String storeId,
+    String source,
+    String requestId,
+  ) =>
       "$apiPrefix/orders/seller-returns-all/$storeId/$source/${Uri.encodeComponent(requestId)}";
-  static String refundRequestFollowUp(String id) => "$apiPrefix/refund-request/$id/follow-up";
+  static String refundRequestFollowUp(String id) =>
+      "$apiPrefix/refund-request/$id/follow-up";
   // PATCH {storeId, itemId, step}: item_received -> replacement_sent.
   static String returnFollowUp(String orderId) =>
       "$apiPrefix/orders/return-follow-up/$orderId";
@@ -713,7 +746,8 @@ class ApiConstants {
 
   // ============ Store Banner Endpoints — seller (free storefront hero) ========
   // Seller's own collections (store banner link picker).
-  static String sellerCollections(String storeId) => '$apiPrefix/collections/$storeId';
+  static String sellerCollections(String storeId) =>
+      '$apiPrefix/collections/$storeId';
   static String storeBanners(String storeId) =>
       '$apiPrefix/store-banner/$storeId';
   static String storeBannerById(String storeId, String bannerId) =>

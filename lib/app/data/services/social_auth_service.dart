@@ -4,6 +4,13 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
+class SocialAuthException implements Exception {
+  final String message;
+  SocialAuthException(this.message);
+  @override
+  String toString() => message;
+}
+
 class SocialAuthService {
   final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
 
@@ -22,6 +29,28 @@ class SocialAuthService {
     }
   }
 
+  // google_sign_in 7.x: initialize() must run exactly once per app session.
+  Future<void>? _googleInit;
+
+  Future<void> _ensureGoogleInitialized() {
+    return _googleInit ??= _googleSignIn
+        .initialize(
+          // iOS OAuth client (GoogleService-Info.plist CLIENT_ID). Only used on
+          // iOS; Android resolves its client from google-services.json.
+          clientId: defaultTargetPlatform == TargetPlatform.iOS
+              ? '644843992125-1smknlr1aus57ru9567fghejquuturm2.apps.googleusercontent.com'
+              : null,
+          // WEB client (google-services.json client_type 3); must match the
+          // backend GOOGLE_CLIENT_ID(S).
+          serverClientId:
+              '644843992125-vuf9corbqceveiim2eg8ehidl8ft8n50.apps.googleusercontent.com',
+        )
+        .catchError((Object e) {
+          _googleInit = null; // allow retry if init itself failed
+          throw e;
+        });
+  }
+
   // ─────────────────────────────────────────
   // GOOGLE SIGN IN
   // ─────────────────────────────────────────
@@ -30,17 +59,7 @@ class SocialAuthService {
     try {
       debugPrint('🔄 Starting Google Sign In...');
 
-      await _googleSignIn.initialize(
-        // iOS OAuth client (GoogleService-Info.plist CLIENT_ID). Only used on
-        // iOS; Android resolves its client from google-services.json.
-        clientId: defaultTargetPlatform == TargetPlatform.iOS
-            ? '644843992125-1smknlr1aus57ru9567fghejquuturm2.apps.googleusercontent.com'
-            : null,
-        // WEB client (google-services.json client_type 3); must match the
-        // backend GOOGLE_CLIENT_ID.
-        serverClientId:
-            '644843992125-vuf9corbqceveiim2eg8ehidl8ft8n50.apps.googleusercontent.com',
-      );
+      await _ensureGoogleInitialized();
 
       final GoogleSignInAccount account = await _googleSignIn.authenticate();
 
@@ -56,9 +75,32 @@ class SocialAuthService {
         fcmToken: fcmToken,
         token: auth.idToken,
       );
+    } on GoogleSignInException catch (e) {
+      debugPrint(
+        '❌ Google Sign In failed: code=${e.code.name} '
+        'description=${e.description} details=${e.details}',
+      );
+      // Stay silent only when the user dismissed the sheet themselves.
+      if (e.code == GoogleSignInExceptionCode.canceled) return null;
+      throw SocialAuthException(_googleMessage(e));
     } catch (e) {
       debugPrint('❌ Google Sign In error: $e');
-      return null;
+      throw SocialAuthException('Google sign in failed. Please try again.');
+    }
+  }
+
+  static String _googleMessage(GoogleSignInException e) {
+    switch (e.code) {
+      case GoogleSignInExceptionCode.interrupted:
+        return 'Google sign in was interrupted. Please try again.';
+      case GoogleSignInExceptionCode.clientConfigurationError:
+      case GoogleSignInExceptionCode.providerConfigurationError:
+        return 'Google sign in is not configured correctly for this build '
+            '(${e.code.name}). Please contact support.';
+      case GoogleSignInExceptionCode.uiUnavailable:
+        return 'Google sign in is unavailable right now. Please try again.';
+      default:
+        return 'Google sign in failed (${e.code.name}). Please try again.';
     }
   }
   // ─────────────────────────────────────────
