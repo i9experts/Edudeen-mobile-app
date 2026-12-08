@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import '../modules/contact_us/bindings/contact_us_binding.dart';
 import '../modules/contact_us/views/contact_us_view.dart';
+import '../modules/blocked_users/blocked_users_view.dart';
 import '../modules/notifications/bindings/notifications_binding.dart';
 import '../modules/notifications/views/notifications_view.dart';
 import '../modules/notification_preferences/bindings/notification_preferences_binding.dart';
@@ -593,6 +594,7 @@ class AppPages {
       page: () => RouteArgsGuard(valid: () => hasRouteArgs<FaqModel>(), child: () => FAQDetailView()),
       binding: FaqBinding(),
     ),
+    GetPage(name: Routes.blockedUsersView, page: () => const BlockedUsersView()),
     GetPage(
       name: Routes.contactUsView,
       page: () => ContactUsView(),

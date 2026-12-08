@@ -1,4 +1,6 @@
 import 'package:book_store_app/app/components/cart_icon_with_count.dart';
+import 'package:book_store_app/app/components/report_content_sheet.dart';
+import 'package:book_store_app/shared_prefrences/app_prefrences.dart';
 import 'package:book_store_app/app/components/common_image_view.dart';
 import 'package:book_store_app/app/components/wishlist_heart_button.dart';
 import 'package:book_store_app/app/modules/category/models/product_model.dart';
@@ -40,6 +42,20 @@ class ProductHeroGallery extends StatelessWidget {
                   onTap: () => Get.back(),
                 ),
                 const Spacer(),
+                // Report listing (App Store 1.2). Hidden on the viewer's own products.
+                FutureBuilder<String?>(
+                  future: AppPreferences.getUserId(),
+                  builder: (_, snap) => snap.hasData && snap.data == product.sellerId
+                      ? const SizedBox.shrink()
+                      : Padding(
+                          padding: const EdgeInsetsDirectional.only(end: 10),
+                          child: _GlassButton(
+                            label: 'Report listing'.tr,
+                            icon: Icons.flag_outlined,
+                            onTap: () => ReportContentSheet.open(title: 'Report this listing', targetType: 'listing', targetId: product.id),
+                          ),
+                        ),
+                ),
                 Container(
                   width: 44,
                   height: 44,

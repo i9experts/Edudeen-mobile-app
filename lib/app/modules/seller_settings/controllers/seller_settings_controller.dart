@@ -153,6 +153,7 @@ class SellerSettingsController extends GetxController {
         SettingsTile(icon: Icons.shopping_bag_outlined, title: 'Switch to buyer account', subtitle: 'Shop on Edudeen', onTap: AccountSwitchPrompt.toBuyer),
       ]),
       SettingsSection(header: 'Support & legal', tiles: [
+        SettingsTile(icon: Icons.block_rounded, title: 'Blocked users', onTap: () => Get.toNamed(Routes.blockedUsersView)),
         SettingsTile(icon: Icons.mail_outline_rounded, title: 'Contact us', onTap: () => Get.toNamed(Routes.contactUsView)),
         // R7: store-compliance pages (seller panel stays English).
         SettingsTile(icon: Icons.privacy_tip_outlined, title: 'Privacy policy', onTap: () => LegalLinks.open(LegalLinks.privacyPolicy)),

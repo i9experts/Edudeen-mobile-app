@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:book_store_app/app/data/models/messaging/conversation_model.dart';
 import 'package:book_store_app/app/data/models/messaging/message_model.dart';
 import 'package:book_store_app/app/network/api_constaints.dart';
+import 'package:book_store_app/app/network/api_error.dart';
 import 'package:book_store_app/app/network/base_client.dart';
 import 'package:book_store_app/app/network/dio_exception_handler.dart';
 import 'package:book_store_app/utils/toast_util.dart';
@@ -291,13 +292,13 @@ class MessagingRepository {
 
   // ─── Moderation ─────────────────────────────────────────────────────────
 
-  Future<bool> blockUser({required String targetId, required String targetRole, String? reason}) async {
+  Future<bool> blockUser({required String targetId, String? targetRole, String? reason}) async {
     try {
       await _client.post(
         ApiConstants.blockUser,
         data: {
           'targetId': targetId,
-          'targetRole': targetRole,
+          if (targetRole != null) 'targetRole': targetRole,
           if (reason != null) 'reason': reason,
         },
       );
@@ -336,4 +337,85 @@ class MessagingRepository {
       return false;
     }
   }
+
+  // ─── Blocks list + content reports (App Store 1.2) ──────────────────────
+
+  Future<List<BlockedUser>?> listBlocks() async {
+    try {
+      final res = await _client.get(ApiConstants.blocksList, requiresAuth: true);
+      final d = res.data;
+      final list = d is List ? d : (d is Map && d['data'] is List ? d['data'] as List : const []);
+      return [for (final e in list) if (e is Map) BlockedUser.fromJson(Map<String, dynamic>.from(e))];
+    } on DioException catch (e) {
+      DioExceptionHandler.handleDioException(e);
+      return null;
+    } catch (e) {
+      debugPrint('❌ listBlocks error: $e');
+      return null;
+    }
+  }
+
+  Future<bool> unblock(String targetId) async {
+    try {
+      await _client.delete(ApiConstants.unblockUser(targetId), requiresAuth: true);
+      return true;
+    } on DioException catch (e) {
+      DioExceptionHandler.handleDioException(e);
+      return false;
+    } catch (e) {
+      debugPrint('❌ unblock error: $e');
+      return false;
+    }
+  }
+
+  /// POST /api/reports. [targetType] is 'listing' or 'seller'. Returns a
+  /// friendly [message] for 404 / 409 / 429 instead of the server text.
+  Future<({bool ok, int? status, String? message})> reportContent({
+    required String targetType,
+    required String targetId,
+    required String reason,
+    String? note,
+  }) async {
+    try {
+      await _client.post(
+        ApiConstants.reports,
+        data: {
+          'targetType': targetType,
+          'targetId': targetId,
+          'reason': reason,
+          if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
+        },
+      );
+      return (ok: true, status: 201, message: null);
+    } on DioException catch (e) {
+      final code = e.response?.statusCode;
+      final msg = switch (code) {
+        404 => "We couldn't find this item. It may have been removed.",
+        409 => "You've already reported this.",
+        429 => 'Please try again later.',
+        _ => ApiError.fromDio(e) ?? 'Could not send your report. Please try again.',
+      };
+      return (ok: false, status: code, message: msg);
+    } catch (_) {
+      return (ok: false, status: null, message: 'Could not send your report. Please try again.');
+    }
+  }
+}
+
+/// One row of GET /api/messaging/blocks.
+class BlockedUser {
+  BlockedUser({required this.targetId, required this.targetRole, required this.name, this.avatar, this.createdAt});
+  final String targetId;
+  final String targetRole;
+  final String name;
+  final String? avatar;
+  final DateTime? createdAt;
+
+  factory BlockedUser.fromJson(Map<String, dynamic> j) => BlockedUser(
+        targetId: (j['targetId'] ?? '').toString(),
+        targetRole: (j['targetRole'] ?? 'user').toString(),
+        name: (j['name'] as String?)?.trim().isNotEmpty == true ? j['name'] as String : 'Deleted user',
+        avatar: j['avatar'] as String?,
+        createdAt: DateTime.tryParse((j['createdAt'] ?? '').toString()),
+      );
 }
