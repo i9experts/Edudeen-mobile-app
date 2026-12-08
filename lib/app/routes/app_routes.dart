@@ -33,6 +33,7 @@ abstract class Routes {
   static const faqListView = '/profile/faq_view';
   static const faqDetailView = '/profile/faq_details';
   static const contactUsView = '/profile/contact-us';
+  static const blockedUsersView = '/profile/blocked-users';
   static const mapPickerView = '/map_picker';
   static const editProfileView = '/edit-profile';
   static const forgetPasswordView = '/forget-password';

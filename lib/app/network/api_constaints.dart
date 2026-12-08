@@ -438,6 +438,9 @@ class ApiConstants {
   static String unblockUser(String targetId) =>
       '$apiPrefix/messaging/block/$targetId';
   static const String reportTarget = '$apiPrefix/messaging/report';
+  static const String blocksList = '$apiPrefix/messaging/blocks';
+  /// Report a listing or a seller (App Store 1.2): POST {targetType, targetId, reason, note?}.
+  static const String reports = '$apiPrefix/reports';
 
   // ============ Upload Endpoints ============
   static const String uploadFile = '$apiPrefix/upload/file';

@@ -130,6 +130,11 @@ class ProfileController extends GetxController {
           onTap: () => Get.toNamed(Routes.helpCenterView),
         ),
         SettingsTile(
+          icon: AppIcons.privacy,
+          title: 'Blocked users'.tr,
+          onTap: () => Get.toNamed(Routes.blockedUsersView),
+        ),
+        SettingsTile(
           icon: AppIcons.emailIcon,
           title: 'Contact Us'.tr,
           onTap: () => Get.toNamed(Routes.contactUsView),

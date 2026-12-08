@@ -46,6 +46,11 @@ class StorefrontHeader extends StatelessWidget {
                 child: _GlassButton(label: 'Share'.tr, icon: Icons.ios_share_rounded, onTap: c.shareStore),
               ),
               PositionedDirectional(
+                top: top + 8,
+                end: 68,
+                child: _GlassButton(label: 'More options'.tr, icon: Icons.more_horiz_rounded, onTap: c.openMoreMenu),
+              ),
+              PositionedDirectional(
                 bottom: 0,
                 start: 20,
                 child: Container(
