@@ -55,8 +55,6 @@
 	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-	<key>NSCalendarsUsageDescription</key>
-	<string>This app needs access to your calendar to display and manage events.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Edudeen uses the camera only when you take a photo to upload, such as a payment proof, a return photo or your profile picture.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
