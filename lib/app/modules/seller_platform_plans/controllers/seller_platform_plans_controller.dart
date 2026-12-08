@@ -9,15 +9,6 @@ import 'package:book_store_app/app/modules/seller_platform_plans/widgets/plan_ch
 import 'package:book_store_app/shared_prefrences/app_prefrences.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'package:book_store_app/utils/toast_util.dart';
-
-/// Placeholder return-url for the Stripe-hosted billing portal — there's no
-/// in-app deep-link callback handling; the seller manually returns to the
-/// app after managing billing in the external browser tab.
-// TODO(edudeen): confirm this return URL with the web/backend team.
-const String _kBillingPortalReturnUrl =
-    'https://edudeen.com/seller/platform-plan';
 
 class SellerPlatformPlansController extends GetxController {
   SellerPlatformPlansController({PlatformPlansRepository? repository})
@@ -161,31 +152,6 @@ class SellerPlatformPlansController extends GetxController {
     try {
       final updated = await _repo.reactivateSubscription(storeId);
       if (updated != null) await refresh();
-    } finally {
-      isUpdating.value = false;
-    }
-  }
-
-  /// Opens the Stripe-hosted billing portal (or, without Stripe configured
-  /// for this store, whatever placeholder URL the backend echoes back) in
-  /// an external browser tab.
-  Future<void> openBillingPortal() async {
-    if (!AppFeatures.digitalPurchases) return; // billing is off in this release
-    if (isUpdating.value) return;
-    isUpdating.value = true;
-    try {
-      final url = await _repo.openBillingPortal(
-        storeId,
-        returnUrl: _kBillingPortalReturnUrl,
-      );
-      if (url == null || url.trim().isEmpty) return;
-      final uri = Uri.tryParse(url.trim());
-      if (uri == null) return;
-      final launched = await launchUrl(
-        uri,
-        mode: LaunchMode.externalApplication,
-      );
-      if (!launched) ToastUtil.showToast('Could not open the billing portal.');
     } finally {
       isUpdating.value = false;
     }

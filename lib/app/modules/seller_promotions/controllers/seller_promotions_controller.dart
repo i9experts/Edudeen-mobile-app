@@ -1,13 +1,10 @@
-import 'package:book_store_app/config/app_config.dart';
 import 'package:book_store_app/app/data/models/promotions/promotion_analytics_model.dart';
 import 'package:book_store_app/app/data/models/promotions/promotion_request_model.dart';
 import 'package:book_store_app/app/data/repositories/promotions_repository.dart';
 import 'package:book_store_app/app/data/repositories/seller_analytics_repository.dart' show PlanLockedException;
-import 'package:book_store_app/config/stripe_config.dart';
 import 'package:book_store_app/shared_prefrences/app_prefrences.dart';
 import 'package:book_store_app/utils/toast_util.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_stripe/flutter_stripe.dart';
 import 'package:get/get.dart';
 
 /// Seller-facing list of paid ad-placement requests (`solvexo-api`'s
@@ -32,10 +29,6 @@ class SellerPromotionsController extends GetxController {
 
   final RxList<PromotionRequestModel> requests = <PromotionRequestModel>[].obs;
   final Rx<PromotionAnalyticsModel> analytics = Rx<PromotionAnalyticsModel>(PromotionAnalyticsModel.empty);
-
-  /// Id of the request currently mid Stripe flow — only that card's "Pay
-  /// Now" button shows a spinner / gets disabled.
-  final RxnString payingId = RxnString();
 
   /// Id of the request currently being cancelled.
   final RxnString cancelingId = RxnString();
@@ -78,60 +71,6 @@ class SellerPromotionsController extends GetxController {
     requests.assignAll(results[0] as List<PromotionRequestModel>);
     analytics.value = results[1] as PromotionAnalyticsModel;
     isLoading.value = false;
-  }
-
-  /// Mirrors `PaymentController.payWithStripe` in
-  /// `lib/app/modules/payment/controllers/payment_controller.dart` — same
-  /// PaymentSheet shape, same Canceled-is-silent handling — just backed by
-  /// [PromotionsRepository.pay]/[PromotionsRepository.confirm] instead of
-  /// the checkout repository.
-  Future<void> payNow(PromotionRequestModel request) async {
-    if (!AppFeatures.digitalPurchases || payingId.value != null) return;
-
-    if (!StripeConfig.isConfigured) {
-      ToastUtil.showToast('Online payments are not available yet. Please try again later.');
-      return;
-    }
-
-    payingId.value = request.id;
-    try {
-      final result = await _repo.pay(request.id);
-      if (!result.success || result.clientSecret == null) {
-        ToastUtil.showToast(result.message ?? 'Failed to start payment');
-        return;
-      }
-
-      await Stripe.instance.initPaymentSheet(
-        paymentSheetParameters: SetupPaymentSheetParameters(
-          paymentIntentClientSecret: result.clientSecret!,
-          merchantDisplayName: 'EduDeen',
-        ),
-      );
-
-      try {
-        await Stripe.instance.presentPaymentSheet();
-      } on StripeException catch (e) {
-        // FailureCode.Canceled is the user backing out of the sheet — not
-        // an error worth surfacing.
-        if (e.error.code != FailureCode.Canceled) {
-          ToastUtil.showToast(e.error.localizedMessage ?? 'Payment failed');
-        }
-        return;
-      }
-
-      final confirmed = await _repo.confirm(request.id);
-      ToastUtil.showToast(
-        confirmed
-            ? 'Payment successful — your promotion is now live.'
-            : 'Payment received — your promotion will go live shortly.',
-      );
-      await refresh();
-    } catch (e) {
-      debugPrint('❌ promotion payNow error: $e');
-      ToastUtil.showToast('Something went wrong while processing your payment.');
-    } finally {
-      payingId.value = null;
-    }
   }
 
   Future<void> cancelRequest(String id) async {

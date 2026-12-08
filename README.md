@@ -14,7 +14,7 @@ The full Edudeen marketplace app for the live Edudeen API
 ## Run
 
 ```bash
-cp config/example.json config/dev.json   # fill STRIPE_PUBLISHABLE_KEY if cards are needed
+cp config/example.json config/dev.json
 flutter pub get
 flutter analyze
 flutter test
@@ -22,7 +22,7 @@ flutter run --dart-define-from-file=config/dev.json
 ```
 
 Config comes only from `--dart-define` / `--dart-define-from-file`
-(`API_BASE_URL`, `WEB_BASE_URL`, `STRIPE_PUBLISHABLE_KEY`). No `.env` is
+(`API_BASE_URL`, `WEB_BASE_URL`). No `.env` is
 bundled into the app any more. Firebase still uses `firebase_options.dart`.
 
 ## Release build
@@ -90,4 +90,4 @@ release SHA-256 in `docs/deep-links/assetlinks.json`):
   ids, privacy policy URL and the account-deletion URL (`/delete-account`),
   data-safety / privacy labels, screenshots.
 - **Config**: `config/prod.json` with the production `API_BASE_URL`,
-  `WEB_BASE_URL` and `STRIPE_PUBLISHABLE_KEY`; never commit it.
+  `WEB_BASE_URL`; never commit it.

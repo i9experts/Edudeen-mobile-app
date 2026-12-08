@@ -16,14 +16,12 @@ import 'package:book_store_app/app/modules/checkout/utils/checkout_delivery.dart
 import 'package:book_store_app/app/modules/cart/controllers/cart_controller.dart';
 import 'package:book_store_app/app/modules/checkout/models/create_checkout_response.dart';
 import 'package:book_store_app/app/modules/checkout/models/shipping_options_model.dart';
-import 'package:book_store_app/app/modules/payment/controllers/payment_controller.dart';
 import 'package:book_store_app/app/modules/payment/models/payment_success_args.dart';
 import 'package:book_store_app/app/network/dio_exception_handler.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
 import 'package:book_store_app/utils/app_font_size.dart';
 import 'package:book_store_app/utils/toast_util.dart';
 import 'package:dio/dio.dart';
-import 'package:book_store_app/config/stripe_config.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../models/checkout_item_model.dart';
@@ -113,32 +111,45 @@ class CheckoutController extends GetxController {
     Get.toNamed(Routes.sellerStorefront, arguments: hint.storeSlug);
   }
 
-  /// Read by [PaymentController] to initiate a Stripe payment for this
-  /// checkout — set once `_loadInitialData()` resolves.
+  /// Read by [PaymentController] for this checkout's id (e.g. to poll
+  /// `/payment/status` for a hosted gateway) — set once `_loadInitialData()`
+  /// resolves.
   String get checkoutId => _checkoutId;
 
   /// True when none of the payment actions can be offered (e.g. a PKR
-  /// checkout whose only server method is card) - the view says so.
-  bool get noPaymentMethod => !canPayFree && !canPayCOD && !canPayOnline && !canSplitPay && !canPayManualBankTransfer;
+  /// checkout whose only server method is an online one the app doesn't
+  /// support yet) - the view says so.
+  bool get noPaymentMethod => !canPayFree && !canPayCOD && !canPayManualBankTransfer && onlineMethodCount == 0;
 
   /// Server total is 0: the only action is "Place free order".
   bool get canPayFree => _allowedPaymentMethods.contains('free');
 
-  bool get canPayCOD =>
-      !canPayFree &&
-      (_allowedPaymentMethods.isEmpty ||
-          _allowedPaymentMethods.contains('cash_on_delivery'));
+  /// Cash on Delivery is shown only when the server lists it. An empty list
+  /// means "no payment method available" (never "default to COD").
+  bool get canPayCOD => codAllowed(_allowedPaymentMethods);
 
-  /// Card only when the app has a Stripe key AND the checkout is in USD.
-  bool get canPayOnline => onlineAllowed(_allowedPaymentMethods, currency.value, StripeConfig.isConfigured);
+  /// Pure rule (tested): COD needs 'cash_on_delivery' in the list and not a free order.
+  static bool codAllowed(List<String> allowed) =>
+      !allowed.contains('free') && allowed.contains('cash_on_delivery');
 
-  /// Pure rule (tested): card needs the server's 'stripe' (or the legacy
-  /// empty list), a Stripe key in the app, a USD checkout, and not 'free'.
-  static bool onlineAllowed(List<String> allowed, String currency, bool stripeConfigured) =>
-      !allowed.contains('free') &&
-      stripeConfigured &&
-      currency.toUpperCase() == 'USD' &&
-      (allowed.isEmpty || allowed.contains('stripe'));
+  /// Server method ids of the online (hosted-gateway) methods the app will
+  /// support: JazzCash and Faysal Bank. NOT WIRED YET - [onlineMethodCount]
+  /// stays 0 so nothing is shown. To enable one later: add its id to
+  /// [enabledOnlineMethods] and render its button in the "Online methods" slot
+  /// of `_BottomBar` (checkout_view.dart). Stripe ('stripe') and 'split' are
+  /// retired: if the server still sends them they are ignored.
+  static const List<String> supportedOnlineMethods = ['jazzcash', 'faysal'];
+
+  /// Online methods turned on in this build. Empty until the gateways ship.
+  static const List<String> enabledOnlineMethods = <String>[];
+
+  /// Online methods to offer for this checkout: server-allowed AND enabled
+  /// here AND not a free order.
+  List<String> get availableOnlineMethods => canPayFree
+      ? const []
+      : enabledOnlineMethods.where(_allowedPaymentMethods.contains).toList();
+
+  int get onlineMethodCount => availableOnlineMethods.length;
 
   Future<void> placeFreeOrder() async {
     if (!validateAddressSelected() || isPlacingOrder.value) return;
@@ -151,25 +162,13 @@ class CheckoutController extends GetxController {
     }
   }
 
-  /// True for a mixed (digital + physical) cart — the backend only ever
-  /// returns `['split']` in that case, never alongside `'stripe'`/
-  /// `'cash_on_delivery'`, so this and the other two `canPay*` getters are
-  /// mutually exclusive.
-  bool get canSplitPay => _allowedPaymentMethods.contains('split');
-
   /// How many payment buttons the bottom bar shows (it stacks them from 3).
-  int get paymentButtonCount => [canPayFree, canPayCOD, canPayOnline, canSplitPay, canPayManualBankTransfer].where((e) => e).length;
+  int get paymentButtonCount => [canPayFree, canPayCOD, canPayManualBankTransfer].where((e) => e).length + onlineMethodCount;
 
   /// The Pakistan "pay into the platform's own bank account, upload proof"
-  /// alternative — a Stripe-equivalent (works for any digital/physical mix),
-  /// not a COD substitute, so it's independent of the other three getters
+  /// method — not a COD substitute, so it's independent of the COD getter
   /// and only appears when an admin has enabled it platform-wide.
   bool get canPayManualBankTransfer => _allowedPaymentMethods.contains('manual_bank_transfer');
-
-  /// The amount collected in cash by the courier on delivery — the physical
-  /// portion of a split-pay order plus shipping (digital items are always
-  /// prepaid online, never COD).
-  double get codAmountDue => inCheckoutCurrency(physicalSubtotal.value) + shippingCost.value;
 
   /// True when every item is digital — drives hiding the address/shipping
   /// sections (backend already excludes shipping for digital-only checkouts).
@@ -303,40 +302,7 @@ class CheckoutController extends GetxController {
     );
   }
 
-  /// A mixed (digital + physical) cart's single "Place Order" action —
-  /// digital items are charged online right away, physical items become a
-  /// COD order automatically once that payment succeeds (the backend
-  /// resolves this from the checkout's item types; the actual online
-  /// payment is the exact same Stripe flow as [PaymentController.payWithStripe],
-  /// just charging the digital subtotal instead of the full total).
-  Future<void> placeSplitOrder(PaymentController paymentController) async {
-    if (!validateAddressSelected()) return;
-
-    final confirmed = await LuxeDialog.show(
-      icon: Icons.receipt_long_outlined,
-      title: 'Confirm Your Order',
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Your cart has both digital and physical items'.tr, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 6),
-          Text(
-            "${'You\'ll pay'.tr} ${Money.format(inCheckoutCurrency(digitalSubtotal.value), currency.value)} ${'now online for the digital items.'.tr} "
-            "${Money.format(codAmountDue, currency.value)} ${'will be collected in cash when your physical order is delivered.'.tr}",
-            style: TextStyle(fontSize: 14, height: 1.4, color: Get.theme.colorScheme.onSurfaceVariant),
-          ),
-        ],
-      ),
-      confirmLabel: 'Place Order',
-    );
-
-    if (confirmed != true) return;
-
-    await paymentController.payWithStripe(paymentMode: 'split');
-  }
-
-  /// Shared by COD and Stripe checkout: re-sync the cart from the server
+  /// Shared by every successful checkout (COD, free, online): re-sync the cart from the server
   /// (only the checked-out lines were removed server-side, so unselected
   /// lines must stay) and hand off to the success screen.
   void onPaymentSuccess({List<String> orderIds = const []}) {
@@ -346,7 +312,6 @@ class CheckoutController extends GetxController {
       arguments: PaymentSuccessArgs(
         checkoutId: _checkoutId,
         orderIds: orderIds,
-        codAmountDue: canSplitPay ? codAmountDue : null,
         currency: currency.value,
       ),
     );

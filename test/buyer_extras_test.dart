@@ -17,7 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 // GET /api/checkout/delivery-info?...&currency=PKR -> {kind:"physical", currency:"PKR", fee:null, estimate:null,
 //   freeShipping:false, cod:false, dispatchDays:null, routeDays:null}
 // GET /api/search/trending?limit=8 -> {success:true, data:[]}
-// POST /api/checkout/create-checkout {buyNow:{..}, addressId} -> 201 allowedPaymentMethods:["stripe"]; then
+// POST /api/checkout/create-checkout {buyNow:{..}, addressId} -> 201 allowedPaymentMethods:["cash_on_delivery"]; then
 //   DELETE /api/checkout/delete-checkout/:id -> 200; my-carts still [] (cart untouched)
 // Seller session: POST create-checkout -> 403 "Access Denied: Insufficient role"
 // GET /api/orders/download-zip-link/:orderId/:productId -> 400 "No digital files found for this product"
@@ -102,11 +102,28 @@ void main() {
     f.deleteSync();
   });
 
-  test('card only with a Stripe key AND a USD checkout', () {
-    expect(CheckoutController.onlineAllowed(['stripe'], 'USD', true), isTrue);
-    expect(CheckoutController.onlineAllowed(['stripe'], 'USD', false), isFalse);
-    expect(CheckoutController.onlineAllowed(['stripe'], 'PKR', true), isFalse);
-    expect(CheckoutController.onlineAllowed(['free'], 'USD', true), isFalse);
+  test('online methods: JazzCash/Faysal are prepared but not enabled; stripe/split are ignored', () {
+    expect(CheckoutController.supportedOnlineMethods, ['jazzcash', 'faysal']);
+    expect(CheckoutController.enabledOnlineMethods, isEmpty);
+  });
+
+  group('Cash on Delivery only when the server lists it', () {
+    test('empty list = no method: COD is NOT shown by default', () {
+      expect(CheckoutController.codAllowed(const []), isFalse);
+    });
+    test('listed -> shown', () {
+      expect(CheckoutController.codAllowed(const ['cash_on_delivery']), isTrue);
+      expect(CheckoutController.codAllowed(const ['manual_bank_transfer', 'cash_on_delivery']), isTrue);
+    });
+    test('other methods only -> hidden', () {
+      expect(CheckoutController.codAllowed(const ['manual_bank_transfer']), isFalse);
+      expect(CheckoutController.codAllowed(const ['jazzcash']), isFalse);
+      expect(CheckoutController.codAllowed(const ['stripe', 'split']), isFalse);
+    });
+    test('free order never shows COD', () {
+      expect(CheckoutController.codAllowed(const ['free']), isFalse);
+      expect(CheckoutController.codAllowed(const ['free', 'cash_on_delivery']), isFalse);
+    });
   });
 
   test('buy-now 403 (seller session, backend fix #8) is a BuyerOnlyException, not a raw error', () async {

@@ -157,7 +157,7 @@
    "feeByStore": {}
   },
   "allowedPaymentMethods": [
-   "stripe"
+   "cash_on_delivery"
   ],
   "summary": {
    "subtotal": 8026,

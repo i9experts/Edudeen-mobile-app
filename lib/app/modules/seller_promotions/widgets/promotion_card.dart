@@ -110,22 +110,10 @@ class PromotionCard extends StatelessWidget {
               const SizedBox(height: 10),
               SellerNoteCard(tone: LuxeTone.bad, icon: Icons.block_rounded, text: request.rejectionReason!),
             ],
-            if (AppFeatures.digitalPurchases && (request.canPay || request.canCancel)) ...[
+            if (AppFeatures.digitalPurchases && request.canCancel) ...[
               const SizedBox(height: 12),
               Row(
                 children: [
-                  if (request.canPay)
-                    Expanded(
-                      child: Obx(
-                        () => LuxeButton(
-                          label: 'Pay Now',
-                          height: 48,
-                          loading: controller.payingId.value == request.id,
-                          onPressed: controller.payingId.value != null ? null : () => controller.payNow(request),
-                        ),
-                      ),
-                    ),
-                  if (request.canPay && request.canCancel) const SizedBox(width: 8),
                   if (request.canCancel)
                     Expanded(
                       child: Obx(

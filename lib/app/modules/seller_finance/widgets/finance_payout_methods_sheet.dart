@@ -9,7 +9,7 @@ import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-/// Bottom sheet listing a store's payout methods (bank/PayPal/Stripe) with
+/// Bottom sheet listing a store's payout methods (bank/mobile wallet/PayPal) with
 /// set-default/edit/delete actions, plus an "Add" entry point that opens
 /// [FinancePayoutMethodFormSheet]. Only the last 4 digits are ever shown.
 class FinancePayoutMethodsSheet extends StatelessWidget {
@@ -59,7 +59,7 @@ class FinancePayoutMethodsSheet extends StatelessWidget {
                   if (methods.isEmpty) {
                     return Padding(
                       padding: const EdgeInsets.symmetric(vertical: 20),
-                      child: Text('No payout methods yet. Add a bank account, PayPal, or Stripe account to receive payouts.', style: TextStyle(fontSize: 14, height: 1.4, color: cs.onSurfaceVariant)),
+                      child: Text('No payout methods yet. Add a bank account, mobile wallet, or PayPal account to receive payouts.', style: TextStyle(fontSize: 14, height: 1.4, color: cs.onSurfaceVariant)),
                     );
                   }
                   return ListView.separated(
@@ -289,8 +289,8 @@ class _FinancePayoutMethodFormSheetState extends State<FinancePayoutMethodFormSh
     // (>= 4 chars); JazzCash/EasyPaisa read the mobile number from
     // `accountNumber` ("Mobile account number is required" when it is sent as
     // externalAccountId). The full number is sent; the API stores it
-    // encrypted and only ever returns accountLast4. PayPal/Stripe keep
-    // externalAccountId.
+    // encrypted and only ever returns accountLast4. PayPal (and old
+    // read-only records of other types) keep externalAccountId.
     final isBank = _type == 'bank_transfer';
     final err = _validate();
     if (err != null) {
@@ -343,7 +343,6 @@ class _FinancePayoutMethodFormSheetState extends State<FinancePayoutMethodFormSh
               LuxeChip(label: 'JazzCash', selected: _type == 'jazzcash', onTap: () => _selectType('jazzcash')),
               LuxeChip(label: 'EasyPaisa', selected: _type == 'easypaisa', onTap: () => _selectType('easypaisa')),
               LuxeChip(label: 'PayPal', selected: _type == 'paypal', onTap: () => _selectType('paypal')),
-              LuxeChip(label: 'Stripe', selected: _type == 'stripe', onTap: () => _selectType('stripe')),
             ],
           ),
           gap,
@@ -373,7 +372,7 @@ class _FinancePayoutMethodFormSheetState extends State<FinancePayoutMethodFormSh
         ] else if (_isMobileWallet)
           LuxeField(label: '${_type == 'jazzcash' ? 'JazzCash' : 'EasyPaisa'} Mobile Number (03XXXXXXXXX)', controller: _externalAccountCtrl, keyboardType: TextInputType.phone)
         else
-          LuxeField(label: _type == 'paypal' ? 'PayPal Email' : 'Stripe Account ID', controller: _externalAccountCtrl),
+          LuxeField(label: _type == 'paypal' ? 'PayPal Email' : 'Account ID', controller: _externalAccountCtrl),
         if (_error != null) ...[
           const SizedBox(height: 8),
           Text(_error!, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: cs.error)),

@@ -7,7 +7,7 @@ import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-/// Post-checkout screen — shown identically after COD and online (Stripe)
+/// Post-checkout screen — shown identically after COD, free and online orders
 /// orders since [CheckoutController.onPaymentSuccess] is the single hand-off
 /// point for both. Gold check that draws in, a confetti burst, the number of
 /// orders created, the COD amount due (server value) and the two ways out.

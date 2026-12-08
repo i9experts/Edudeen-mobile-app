@@ -86,7 +86,6 @@ No build was uploaded and no store setting was changed.
 | `AppFeatures.digitalPurchases` | `false` |
 | Debug hooks, test accounts, seed code in release | none: `config/local.json`, `dev.json`, `test_accounts.json` are git-ignored and not in the bundle; debug logging is behind `kDebugMode` and `debugPrint` is silenced in release |
 | Sentry DSN | read from `--dart-define`, off by default |
-| Stripe publishable key | from `--dart-define`; empty = card hidden |
 | Signing | `android/key.properties` (git-ignored); release build refuses to use the debug key |
 | Secrets in the repo | none found for secret keys, passwords, tokens or private keys. Only public client keys (Firebase `AIza...` in `firebase_options.dart`, `google-services.json`, `GoogleService-Info.plist`; Maps key in the manifests): restrict and rotate as above |
 | Permissions | audio, ad id and media/storage permissions removed in the manifest |
@@ -162,8 +161,8 @@ Tracks R1-R7 (docs §10, §13, §14 phase 7). `[x]` = done in the app;
      | iOS `Runner.app` (release, no codesign) | 106.6 MB uncompressed |
      | IPA estimate (zip of Runner.app) | 34.2 MB |
      Biggest parts: Dart code `libapp.so` 15.8 MB, Flutter engine 10.5 MB, Java/Kotlin dex
-     ~25 MB uncompressed (Stripe, Firebase, Google Maps SDKs; R8 minify + resource
-     shrinking already on); iOS: App.framework 22 MB, Stripe frameworks ~25 MB, Flutter 9 MB.
+     ~25 MB uncompressed (Firebase, Google Maps SDKs; sizes measured before Stripe was removed; R8 minify + resource
+     shrinking already on); iOS: App.framework 22 MB, Flutter 9 MB (the ~25 MB of Stripe frameworks measured earlier are gone).
      (Facebook SDK already removed.)
    - **Jank on a low-end Android emulator: NOT measured.** This Mac has the Android SDK but no
      emulator/system image (`emulator -list-avds` empty) and no device. Owner: run
@@ -252,7 +251,7 @@ Tracks R1-R7 (docs §10, §13, §14 phase 7). `[x]` = done in the app;
    7. Facebook login: removed from the app (no SDK, no App ID needed).
    8. Deep links: `docs/deep-links/assetlinks.json` is `com.edudeen.app` (TODO: release SHA-256) and the
       AASA `appIDs` is `B43H8KM3XZ.com.edudeen.app` and re-host them.
-   9. Backend/web: Stripe / PK gateway return URLs and any old `com.solvexo.*` allow-lists; Play/App
+   9. Backend/web: PK gateway (JazzCash / Faysal Bank) return URLs and any old `com.solvexo.*` allow-lists; Play/App
       Store links in Admin -> Homepage content.
    10. Smoke test login (email, Google, Apple), push (register token, tap), deep links, payments.
 
@@ -284,7 +283,7 @@ Tracks R1-R7 (docs §10, §13, §14 phase 7). `[x]` = done in the app;
    | Name, email, phone | Yes (account, orders) | With the seller of an order (name, phone, address for delivery) | Account management, app functionality | Required for an account; browsing works as a guest |
    | Physical address | Yes (delivery addresses) | With the seller of a physical order | App functionality | Only for physical orders |
    | Approximate/precise location | Yes, only when the user taps "Pick on map" (geolocator); not stored as location, only the chosen address | No | App functionality | Optional |
-   | Payment info | Card data goes to Stripe directly (not to Edudeen); bank-transfer proof images are uploaded | Stripe (processor) | Payments | Optional (COD/bank) |
+   | Payment info | No card data: the app takes no card payments. Bank-transfer proof images are uploaded to Edudeen. Online gateways (JazzCash, Faysal Bank) will be added later and this row must be revisited then | None (no payment processor in the app) | Payments | Optional (COD/bank transfer) |
    | Purchase history | Yes (orders, library) | Seller sees their own orders | App functionality | - |
    | Photos | Yes, only images the user uploads (profile, reviews, return evidence, payment proof, seller products) | Public where the user publishes them (reviews, products) | App functionality | Optional |
    | Audio | Not collected. No microphone permission: `RECORD_AUDIO` is removed (`tools:node="remove"`, also against plugin manifests) and `NSMicrophoneUsageDescription` / `NSSpeechRecognitionUsageDescription` are gone. `permission_handler` keeps `PERMISSION_MICROPHONE=0` (its default) | - | - | - |

@@ -1,5 +1,5 @@
 /// Arguments handed to [PaymentSuccessView] via `Get.offAllNamed(..., arguments: ...)`
-/// by both the COD and Stripe checkout paths.
+/// by every checkout path (COD, free, online).
 class PaymentSuccessArgs {
   /// One order per seller store in the checkout — a multi-seller cart
   /// produces more than one.

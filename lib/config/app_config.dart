@@ -4,7 +4,7 @@
 ///
 ///   flutter run --dart-define-from-file=config/dev.json
 ///
-/// Keys: API_BASE_URL, WEB_BASE_URL, STRIPE_PUBLISHABLE_KEY.
+/// Keys: API_BASE_URL, WEB_BASE_URL.
 /// Compile-time feature switches. Flip in ONE place to change behaviour app-wide.
 class AppFeatures {
   AppFeatures._();
@@ -38,10 +38,6 @@ class AppConfig {
     'WEB_BASE_URL',
     defaultValue: 'https://edudeen.com',
   );
-
-  /// Stripe *publishable* key (safe to ship). Empty = card payments hidden.
-  static const String stripePublishableKey =
-      String.fromEnvironment('STRIPE_PUBLISHABLE_KEY');
 
   static String web(String path) =>
       '$webBaseUrl${path.startsWith('/') ? path : '/$path'}';

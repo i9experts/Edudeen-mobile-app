@@ -14,14 +14,12 @@ import 'package:book_store_app/config/resources/app_theme.dart';
 import 'package:book_store_app/core/i18n/app_translations.dart';
 import 'package:book_store_app/core/i18n/locale_service.dart';
 import 'package:book_store_app/shared_prefrences/app_prefrences.dart';
-import 'package:book_store_app/config/stripe_config.dart';
 import 'package:book_store_app/firebase_options.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_stripe/flutter_stripe.dart';
 import 'package:get/get.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
@@ -52,10 +50,6 @@ void main() async {
   await SharedPreferences.getInstance();
   await AppPreferences.initSecureStorage();
   await LocaleService.init();
-  if (StripeConfig.isConfigured) {
-    Stripe.publishableKey = StripeConfig.publishableKey;
-    await Stripe.instance.applySettings();
-  }
   // App-wide services: maintenance state (fed by every 503) and the public
   // platform config (cached, refreshed quietly). Neither blocks startup.
   Get.put(MaintenanceService(), permanent: true).check();

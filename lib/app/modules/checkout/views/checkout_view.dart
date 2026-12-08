@@ -411,15 +411,6 @@ class CheckoutView extends StatelessWidget {
               Divider(color: cs.outlineVariant),
               _summaryRow("Total", controller.total, bold: true),
               _approxLine(),
-              // Mixed cart — "Split Payment" charges only the digital items
-              // online now and collects the physical items in cash on delivery.
-              // These two amounts are in the lines' own currency; shown only when
-              // every line shares one (otherwise the currency would be a guess).
-              if (controller.canSplitPay && CheckoutMoney.sharedLineCurrency(controller.orderItems) != null) ...[
-                const SizedBox(height: 4),
-                _summaryRow("If Split Payment — Online now", controller.inCheckoutCurrency(controller.digitalSubtotal.value)),
-                _summaryRow("If Split Payment — COD on delivery", controller.codAmountDue),
-              ],
               // Member savings are already baked into the item prices above —
               // a "you saved" note, not another deduction.
               if (controller.subscriberSavings.value > 0)
@@ -531,6 +522,13 @@ class _BottomBar extends StatelessWidget {
     return PayButtons.heightFor(buttons, textScale: mq.textScaler.scale(1), width: mq.size.width);
   }
 
+  /// Online methods slot (JazzCash, Faysal Bank). Intentionally empty for now:
+  /// [CheckoutController.availableOnlineMethods] is always empty until the
+  /// gateways are wired. Later: switch on each id in that list and add a
+  /// `LuxeButton` that starts the hosted-gateway flow (then poll
+  /// `PaymentController.confirmOrderCreated`).
+  List<Widget> _onlineMethodButtons(bool busy) => const [];
+
   @override
   Widget build(BuildContext context) {
     return Obx(() {
@@ -562,20 +560,6 @@ class _BottomBar extends StatelessWidget {
                 loading: isPlacing,
                 onPressed: busy ? null : controller.placeCodOrder,
               ),
-            if (controller.canPayOnline)
-              LuxeButton(
-                label: (isPaying ? 'Processing...' : 'Pay Online').tr,
-                icon: isPaying ? null : Icons.lock_outline_rounded,
-                loading: isPaying,
-                onPressed: busy ? null : paymentController.payWithStripe,
-              ),
-            if (controller.canSplitPay)
-              LuxeButton(
-                label: 'Split Payment'.tr,
-                style: LuxeButtonStyle.ghost,
-                loading: isPaying,
-                onPressed: busy ? null : () => controller.placeSplitOrder(paymentController),
-              ),
             if (controller.canPayManualBankTransfer)
               LuxeButton(
                 label: 'Bank Transfer'.tr,
@@ -583,6 +567,7 @@ class _BottomBar extends StatelessWidget {
                 style: LuxeButtonStyle.ghost,
                 onPressed: busy ? null : controller.goToManualBankTransfer,
               ),
+            ..._onlineMethodButtons(busy),
           ],
         ),
       );

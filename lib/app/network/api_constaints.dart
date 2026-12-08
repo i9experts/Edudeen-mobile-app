@@ -330,13 +330,12 @@ class ApiConstants {
   static String removeCoupon(String checkoutId) =>
       "$apiPrefix/checkout/remove-coupon/$checkoutId";
   static const String codPayment = "$apiPrefix/payment/cod-payment";
-  static const String initiatePayment = "$apiPrefix/payment/initiate-payment";
   static const String paymentStatus = "$apiPrefix/payment/status";
   static const String getShippingZones = "$apiPrefix/checkout/getShippingZones";
 
   // ============ Manual Bank Transfer Endpoints (Pakistan) ============
   // The buyer's "pay into the platform's own bank account, upload proof"
-  // alternative to Stripe — same {success, message, data} envelope as the
+  // method — same {success, message, data} envelope as the
   // other `api/payment/*` routes above.
   static const String manualTransferBankDetails =
       "$apiPrefix/payment/manual-transfer/bank-details";
@@ -631,8 +630,6 @@ class ApiConstants {
       '$apiPrefix/platform-plans/$storeId/cancel';
   static String platformReactivatePlan(String storeId) =>
       '$apiPrefix/platform-plans/$storeId/reactivate';
-  static String platformBillingPortal(String storeId) =>
-      '$apiPrefix/platform-plans/$storeId/billing-portal';
 
   // ============ AI Studio Endpoints (seller-only) ============
   // Six AI tools + credits/history — backed by `src/ai-studio` on the API.

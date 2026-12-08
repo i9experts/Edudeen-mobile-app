@@ -17,6 +17,7 @@ SellerOrder _row({String status = 'pending', bool cod = true}) => SellerOrder.fr
       'amount': 24,
       'status': status,
       'isPaid': false,
+      // 'stripe' = a legacy order placed before Stripe was removed; must still render.
       'paymentType': cod ? 'cash_on_delivery' : 'stripe',
       'fulfillmentMode': 'seller',
     });

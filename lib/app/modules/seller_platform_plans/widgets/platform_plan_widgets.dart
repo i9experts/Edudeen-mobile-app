@@ -122,16 +122,6 @@ class MyPlanCard extends StatelessWidget {
               Obx(() {
                 final busy = controller.isUpdating.value;
                 return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  LuxeButton(
-                    key: const Key('manage_billing'),
-                    label: 'Manage billing',
-                    icon: Icons.receipt_long_rounded,
-                    style: LuxeButtonStyle.ghost,
-                    dark: true,
-                    height: 48,
-                    onPressed: busy ? null : controller.openBillingPortal,
-                  ),
-                  const SizedBox(height: 10),
                   if (sub.cancelAtPeriodEnd) ...[
                     Text('Your plan moves to the free tier on ${_fmtDate(sub.currentPeriodEnd)}. You keep full access until then.', style: light),
                     const SizedBox(height: 10),

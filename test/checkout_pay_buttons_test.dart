@@ -14,7 +14,7 @@ Widget _host(List<Widget> buttons, {double scale = 1.0}) => GetMaterialApp(
 LuxeButton _b(String label) => LuxeButton(label: label, style: LuxeButtonStyle.ghost, onPressed: () {});
 
 void main() {
-  const labels = ['Cash on Delivery', 'Pay Online', 'Split Payment', 'Bank Transfer', 'Place free order'];
+  const labels = ['Cash on Delivery', 'Bank Transfer', 'Place free order', 'JazzCash', 'Faysal Bank'];
 
   for (final scale in [1.0, 1.3]) {
     for (final n in [1, 2, 3, 4, 5]) {

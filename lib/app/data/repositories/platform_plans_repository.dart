@@ -280,31 +280,6 @@ class PlatformPlansRepository {
       return null;
     }
   }
-
-  /// Returns a Stripe-hosted billing-portal URL for this store (or, if the
-  /// manual-payment provider is active, just [returnUrl] echoed back).
-  Future<String?> openBillingPortal(String storeId, {required String returnUrl}) async {
-    try {
-      final response = await _client.post(
-        ApiConstants.platformBillingPortal(storeId),
-        data: {'returnUrl': returnUrl},
-        requiresAuth: true,
-      );
-      if (response.data['success'] == true) {
-        final data = response.data['data'] as Map<String, dynamic>? ?? const {};
-        return data['url'] as String?;
-      }
-      ToastUtil.showToast(ApiError.msg(response.data['message']) ?? 'Failed to open billing portal.');
-      return null;
-    } on DioException catch (e) {
-      DioExceptionHandler.handleDioException(e);
-      return null;
-    } catch (e) {
-      debugPrint('❌ openBillingPortal error: $e');
-      ToastUtil.showToast('Failed to open billing portal.');
-      return null;
-    }
-  }
 }
 
 /// `POST .../preview-change-plan` dry-run result — pricing math for a

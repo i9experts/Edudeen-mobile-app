@@ -221,44 +221,8 @@ class CheckoutRepository {
         .toList();
   }
 
-  /// POST /api/payment/initiate-payment
-  /// Creates (or reuses) a Stripe PaymentIntent for this checkout. [message]
-  /// carries the backend's error text on failure (e.g. "not configured yet")
-  /// so the caller can show it directly instead of a generic toast.
-  /// [paymentMode] only matters for a mixed (digital + physical) checkout:
-  /// `'full'` charges everything online, `'split'` charges only the digital
-  /// subtotal and leaves the physical portion as COD. Ignored otherwise.
-  Future<({bool success, PaymentIntentResult? intent, String? message})> initiatePayment(
-    String checkoutId, {
-    String paymentMode = 'full',
-  }) async {
-    try {
-      final response = await _client.post(
-        ApiConstants.initiatePayment,
-        data: {'checkoutId': checkoutId, 'paymentMode': paymentMode},
-        requiresAuth: true,
-      );
-
-      if (response.data['success'] == true) {
-        return (
-          success: true,
-          intent: PaymentIntentResult.fromJson(response.data['data'] as Map<String, dynamic>),
-          message: null,
-        );
-      }
-
-      return (success: false, intent: null, message: ApiError.msg(response.data['message']));
-    } on DioException catch (e) {
-      final data = e.response?.data;
-      final message = data is Map ? ApiError.msg(data['message']) : null;
-      return (success: false, intent: null, message: message ?? 'Failed to start payment');
-    } catch (e) {
-      return (success: false, intent: null, message: 'Failed to start payment');
-    }
-  }
-
-  /// GET /api/payment/status — polled after `presentPaymentSheet()` succeeds
-  /// client-side, since webhook delivery timing can't be relied on from a
+  /// GET /api/payment/status — polled after a hosted gateway sends the buyer
+  /// back, since the gateway's callback timing can't be relied on from a
   /// mobile client. Returns 'pending' on any error so the caller can just
   /// keep polling rather than treat a transient network hiccup as failure.
   Future<PaymentStatusResult> getPaymentStatus(String checkoutId) async {
@@ -339,31 +303,6 @@ class CouponApplyResult {
       totalAmount: (json['totalAmount'] ?? 0).toDouble(),
       digitalSubtotal: (json['digitalSubtotal'] ?? 0).toDouble(),
       physicalSubtotal: (json['physicalSubtotal'] ?? 0).toDouble(),
-    );
-  }
-}
-
-/// A Stripe PaymentIntent's client secret, ready to hand to
-/// `Stripe.instance.initPaymentSheet`.
-class PaymentIntentResult {
-  final String clientSecret;
-  final String paymentIntentId;
-  final double amount;
-  final String currency;
-
-  PaymentIntentResult({
-    required this.clientSecret,
-    required this.paymentIntentId,
-    required this.amount,
-    required this.currency,
-  });
-
-  factory PaymentIntentResult.fromJson(Map<String, dynamic> json) {
-    return PaymentIntentResult(
-      clientSecret: json['clientSecret'] as String? ?? '',
-      paymentIntentId: json['paymentIntentId'] as String? ?? '',
-      amount: (json['amount'] ?? 0).toDouble(),
-      currency: json['currency'] as String? ?? 'USD',
     );
   }
 }

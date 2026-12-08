@@ -10,7 +10,7 @@ import 'package:flutter/material.dart';
 
 /// The Pakistan "pay into the platform's own bank account, upload proof"
 /// track — `api/payment/manual-transfer/*`. Same `{success, message, data}`
-/// envelope as `CheckoutRepository`'s COD/Stripe methods (its sibling routes
+/// envelope as `CheckoutRepository`'s COD methods (its sibling routes
 /// under `api/payment/*`).
 class ManualTransferRepository {
   final BaseClient _client = BaseClient();
