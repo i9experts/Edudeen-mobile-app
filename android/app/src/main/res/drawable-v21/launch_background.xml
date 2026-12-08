@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Plain midnight (#060F1F), the same colour as the Flutter splash, so there is no flash
-     of white or of an old logo between the OS launch screen and the first Flutter frame. -->
+<!-- Midnight (#060F1F, the Flutter splash colour) with the Edudeen logo tile centred. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/launch_midnight" />
+    <item>
+        <bitmap android:gravity="center" android:src="@drawable/launch_logo" />
+    </item>
 </layer-list>
