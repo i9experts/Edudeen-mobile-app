@@ -1,5 +1,6 @@
 import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/components/svg_icon.dart';
+import 'package:book_store_app/app/modules/category/models/category_model.dart';
 import 'package:book_store_app/app/modules/home/controllers/home_controller.dart';
 import 'package:book_store_app/config/resources/app_icons.dart';
 import 'package:book_store_app/core/theme/base_shadows.dart';
@@ -9,9 +10,10 @@ import 'package:book_store_app/utils/dimens.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-/// Compact trust-builder row — "500+ Sellers", "$12k+ in sales",
-/// "4.8★ 1.2k reviews" — backed by the unauthenticated, server-cached
-/// `publicPlatformStats` endpoint. Renders nothing while unloaded/on
+/// Compact trust-builder row — "500+ Sellers", "12 Categories",
+/// "1.2k Resources", "4.8★ 1.2k reviews". Sellers, resources and rating come
+/// from the unauthenticated, server-cached `publicPlatformStats` endpoint;
+/// categories counts every level (main, sub and deeper) of the loaded category tree. Renders nothing while unloaded/on
 /// failure (never a broken or zeroed strip for a guest).
 class PlatformStatsStrip extends StatelessWidget {
   PlatformStatsStrip({super.key});
@@ -47,8 +49,15 @@ class PlatformStatsStrip extends StatelessWidget {
               _Divider(),
               Expanded(
                 child: _StatTile(
-                  value: _formatGmv(stats.gmv),
-                  label: 'In sales',
+                  value: '${_totalCategories(controller.categories)}',
+                  label: 'Categories',
+                ),
+              ),
+              _Divider(),
+              Expanded(
+                child: _StatTile(
+                  value: _formatCount(stats.productsCount),
+                  label: 'Resources',
                 ),
               ),
               _Divider(),
@@ -69,11 +78,9 @@ class PlatformStatsStrip extends StatelessWidget {
     });
   }
 
-  static String _formatGmv(double gmv) {
-    if (gmv >= 1000000) return '\$${(gmv / 1000000).toStringAsFixed(1)}M+';
-    if (gmv >= 1000) return '\$${(gmv / 1000).toStringAsFixed(0)}k+';
-    return '\$${gmv.toStringAsFixed(0)}';
-  }
+  /// Every category at every level: main + sub + sub-sub + deeper.
+  static int _totalCategories(List<CategoryModel> roots) =>
+      roots.fold(0, (sum, c) => sum + 1 + c.totalDescendants);
 
   static String _formatCount(int count) {
     if (count >= 1000) return '${(count / 1000).toStringAsFixed(1)}k';
