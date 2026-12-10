@@ -10,6 +10,9 @@ import 'package:book_store_app/config/app_config.dart';
 import 'package:book_store_app/app/components/custom_bottom_sheet.dart';
 import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/data/repositories/checkout_repository.dart';
+import 'package:book_store_app/app/data/repositories/delivery_offer_repository.dart';
+import 'package:book_store_app/app/data/repositories/trust_repository.dart';
+import 'package:book_store_app/app/modules/trust/widgets/cod_otp_sheet.dart';
 import 'package:book_store_app/app/data/repositories/shipping_repository.dart';
 import 'package:book_store_app/app/modules/address/controllers/address_controller.dart';
 import 'package:book_store_app/app/modules/checkout/utils/checkout_delivery.dart';
@@ -32,7 +35,12 @@ class CheckoutController extends GetxController {
     CheckoutRepository? checkoutRepository,
     AddressController? addressController,
     CreateCheckoutResponse? initialCheckoutResponse,
-  }) : _shippingRepository = shippingRepository ?? ShippingRepository(),
+    DeliveryOfferRepository? deliveryOfferRepository,
+    TrustRepository? trustRepository,
+  }) : // No offer lookup when a test supplies its own checkout repository.
+       _offerRepository = deliveryOfferRepository ?? (checkoutRepository == null ? DeliveryOfferRepository() : null),
+       _trustRepository = trustRepository ?? TrustRepository(),
+       _shippingRepository = shippingRepository ?? ShippingRepository(),
        _checkoutRepository = checkoutRepository ?? CheckoutRepository(),
        _initialCheckoutResponse = initialCheckoutResponse,
        addressController =
@@ -43,6 +51,40 @@ class CheckoutController extends GetxController {
 
   final ShippingRepository _shippingRepository;
   final CheckoutRepository _checkoutRepository;
+  final DeliveryOfferRepository? _offerRepository;
+  final TrustRepository _trustRepository;
+
+  /// Free delivery offer for this checkout (null = none to show).
+  final Rxn<DeliveryOffer> deliveryOffer = Rxn<DeliveryOffer>();
+  final RxBool isChoosingOffer = false.obs;
+
+  /// Cash-on-delivery facts from create-checkout.
+  CodInfo? codInfo;
+
+  Future<void> loadDeliveryOffer() async {
+    final repo = _offerRepository;
+    if (repo == null || _checkoutId.isEmpty || isAllDigital) return;
+    deliveryOffer.value = await repo.view(_checkoutId);
+  }
+
+  /// 'advance', 'online' or null (pay delivery as normal). The server
+  /// re-prices the checkout; its figures are shown as they come.
+  Future<void> chooseDeliveryOffer(String? choice) async {
+    final repo = _offerRepository;
+    if (repo == null || isChoosingOffer.value) return;
+    isChoosingOffer.value = true;
+    try {
+      final answer = await repo.choose(_checkoutId, choice);
+      if (answer.error != null) {
+        ToastUtil.showToast(answer.error!, error: true);
+        return;
+      }
+      if (answer.shippingFee != null) shippingCost.value = answer.shippingFee!;
+      deliveryOffer.value = answer.offer;
+    } finally {
+      isChoosingOffer.value = false;
+    }
+  }
   // Testing seam: `Get.arguments` has no public setter, so a plain unit test
   // can't otherwise populate `_checkoutId`/`orderItems` — every coupon/
   // shipping/COD method early-returns while `_checkoutId` is empty.
@@ -126,7 +168,8 @@ class CheckoutController extends GetxController {
 
   /// Cash on Delivery is shown only when the server lists it. An empty list
   /// means "no payment method available" (never "default to COD").
-  bool get canPayCOD => codAllowed(_allowedPaymentMethods);
+  /// "Free delivery, pay all online" cannot be paid in cash.
+  bool get canPayCOD => codAllowed(_allowedPaymentMethods) && deliveryOffer.value?.choice != 'online';
 
   /// Pure rule (tested): COD needs 'cash_on_delivery' in the list and not a free order.
   static bool codAllowed(List<String> allowed) =>
@@ -209,6 +252,7 @@ class CheckoutController extends GetxController {
       digitalSubtotal.value = response.summary.digitalSubtotal;
       physicalSubtotal.value = response.summary.physicalSubtotal;
       savingsHints.assignAll(response.subscriptionSavingsHints);
+      codInfo = response.cod;
     }
 
     // Digital-only carts never ship — skip the zone fetch entirely so
@@ -216,6 +260,7 @@ class CheckoutController extends GetxController {
     // auto-overridden by the first available physical shipping option.
     if (!isAllDigital) await fetchShippingZones();
     isLoading.value = false;
+    await loadDeliveryOffer();
   }
 
   @override
@@ -223,6 +268,7 @@ class CheckoutController extends GetxController {
     isLoading.value = true;
     if (!isAllDigital) await fetchShippingZones();
     isLoading.value = false;
+    await loadDeliveryOffer();
   }
 
   Future<void> fetchShippingZones() async {
@@ -262,9 +308,11 @@ class CheckoutController extends GetxController {
   }
 
   /// Shows a confirmation dialog then calls POST /api/payment/cod-payment.
+  /// A risky order first confirms the delivery phone with a code.
   Future<void> placeCodOrder() async {
     if (!validateAddressSelected()) return;
 
+    final advance = codInfo?.advanceAmount;
     final confirmed = await LuxeDialog.show(
       icon: Icons.local_shipping_outlined,
       title: 'Confirm Order',
@@ -275,6 +323,16 @@ class CheckoutController extends GetxController {
           Text('Cash on Delivery'.tr, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
           const SizedBox(height: 6),
           Text('Your order will be placed immediately on your one tap. The delivery agent will collect payment on arrival.'.tr, style: TextStyle(fontSize: 14, height: 1.4, color: Get.theme.colorScheme.onSurfaceVariant)),
+          if (advance != null) ...[
+            const SizedBox(height: 10),
+            Text(
+              'After placing, pay @amount online within @hours hours. The rest is paid in cash.'.trParams({
+                'amount': Money.format(advance, codInfo?.advanceCurrency ?? currency.value),
+                'hours': '${codInfo?.advanceWithinHours ?? 24}',
+              }),
+              style: TextStyle(fontSize: 14, height: 1.4, fontWeight: FontWeight.w600, color: Get.theme.colorScheme.onSurface),
+            ),
+          ],
         ],
       ),
       confirmLabel: 'Place Order',
@@ -282,13 +340,30 @@ class CheckoutController extends GetxController {
 
     if (confirmed != true) return;
 
+    if (codInfo?.otpRequired == true && !await _confirmPhone(codInfo?.otpPhone)) return;
+    await _submitCodOrder();
+  }
+
+  Future<void> _submitCodOrder({bool afterCode = false}) async {
     isPlacingOrder.value = true;
+    var needsCode = false;
+    String? phone;
     try {
       final result = await _checkoutRepository.placeCodOrder(_checkoutId);
       if (result.success) onPaymentSuccess(orderIds: result.orderIds);
+      needsCode = result.otpRequired;
+      phone = result.phoneMasked;
     } finally {
       isPlacingOrder.value = false;
     }
+    // The server asked for the code only now (the order changed since checkout).
+    if (needsCode && !afterCode && await _confirmPhone(phone)) await _submitCodOrder(afterCode: true);
+  }
+
+  Future<bool> _confirmPhone(String? phoneMasked) async {
+    final ok = await CodOtpSheet.show(checkoutId: _checkoutId, phoneMasked: phoneMasked, repository: _trustRepository);
+    if (ok) codInfo = null; // confirmed for this checkout
+    return ok;
   }
 
   /// Hands off to the full-screen bank-transfer flow (bank details + proof
@@ -346,6 +421,7 @@ class CheckoutController extends GetxController {
       );
       if (result != null) {
         shippingCost.value = result.shippingFee;
+        await loadDeliveryOffer();
       }
     } finally {
       isLoadingShipping.value = false;
@@ -404,6 +480,7 @@ class CheckoutController extends GetxController {
         shippingCost.value = response.result!.shippingFee;
         digitalSubtotal.value = response.result!.digitalSubtotal;
         physicalSubtotal.value = response.result!.physicalSubtotal;
+        loadDeliveryOffer();
         voucherController.clear();
         Get.back();
         ToastUtil.showToast('Coupon "${response.result!.couponCode}" applied');
@@ -426,6 +503,7 @@ class CheckoutController extends GetxController {
         shippingCost.value = result.shippingFee;
         digitalSubtotal.value = result.digitalSubtotal;
         physicalSubtotal.value = result.physicalSubtotal;
+        await loadDeliveryOffer();
       }
     } finally {
       isApplyingCoupon.value = false;

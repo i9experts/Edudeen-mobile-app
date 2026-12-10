@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/modules/trust/widgets/advance_banner.dart';
 import 'package:book_store_app/app/components/custom_app_bar_two.dart';
 import 'package:book_store_app/app/modules/myorders/controllers/my_orders_controller.dart';
 import 'package:book_store_app/app/modules/myorders/widgets/custom_action_buttons.dart';
@@ -34,6 +35,7 @@ class OrderTrackingView extends StatelessWidget {
           children: [
             // Real status history only (hidden when there is none).
             OrderStatusHistory(order: controller.filteredOrders[index]),
+            if (controller.filteredOrders[index].paymentType == 'cash_on_delivery') AdvanceBanner(orderId: controller.filteredOrders[index].orderId),
             const SizedBox(height: 18),
             OrderInfo(index: index),
             const SizedBox(height: 18),

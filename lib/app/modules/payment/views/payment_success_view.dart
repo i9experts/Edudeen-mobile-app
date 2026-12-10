@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/modules/trust/widgets/advance_banner.dart';
 import 'package:book_store_app/app/modules/myorders/models/my_order_model.dart';
 import 'package:book_store_app/app/modules/payment/controllers/payment_success_controller.dart';
 import 'package:book_store_app/core/design/luxe.dart';
@@ -128,6 +129,15 @@ class PaymentSuccessView extends StatelessWidget {
                           ),
                         ),
                       ],
+                      // Cash-on-delivery orders that ask for an online advance.
+                      Obx(
+                        () => Column(
+                          children: [
+                            for (final o in controller.packages)
+                              if (o.paymentType == 'cash_on_delivery') AdvanceBanner(key: ValueKey(o.orderId), orderId: o.orderId),
+                          ],
+                        ),
+                      ),
                       Obx(
                         () => controller.packages.isEmpty
                             ? const SizedBox.shrink()

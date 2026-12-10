@@ -333,6 +333,17 @@ class ApiConstants {
   static String removeCoupon(String checkoutId) =>
       "$apiPrefix/checkout/remove-coupon/$checkoutId";
   static const String codPayment = "$apiPrefix/payment/cod-payment";
+
+  /// Free delivery offer of one checkout (GET to read, POST `{choice}`).
+  static String deliveryOffer(String checkoutId) => "$apiPrefix/checkout/$checkoutId/delivery-offer";
+
+  /// Phone code before a risky cash-on-delivery order.
+  static const String codOtpSend = "$apiPrefix/trust/cod-otp/send";
+  static const String codOtpVerify = "$apiPrefix/trust/cod-otp/verify";
+
+  /// Advance payment on a cash-on-delivery order.
+  static String codAdvance(String orderId) => "$apiPrefix/trust/advance/$orderId";
+  static String codAdvanceBank(String orderId) => "$apiPrefix/trust/advance/$orderId/bank";
   static const String paymentStatus = "$apiPrefix/payment/status";
   static const String getShippingZones = "$apiPrefix/checkout/getShippingZones";
 

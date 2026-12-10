@@ -162,7 +162,9 @@ class CheckoutRepository {
   /// Places a Cash on Delivery order for physical products. [orderIds] lets
   /// the success screen deep-link into the order(s) just created — a
   /// multi-seller checkout produces one order per store.
-  Future<({bool success, List<String> orderIds})> placeCodOrder(String checkoutId) async {
+  /// [otpRequired]: the server wants the delivery phone confirmed first
+  /// (409 COD_OTP_REQUIRED); no toast, the caller shows the code sheet.
+  Future<({bool success, List<String> orderIds, bool otpRequired, String? phoneMasked})> placeCodOrder(String checkoutId) async {
     try {
       final response = await _client.post(
         ApiConstants.codPayment,
@@ -172,19 +174,23 @@ class CheckoutRepository {
       );
 
       if (response.data['success'] == true) {
-        return (success: true, orderIds: _extractOrderIds(response.data['data']));
+        return (success: true, orderIds: _extractOrderIds(response.data['data']), otpRequired: false, phoneMasked: null);
       }
 
       ToastUtil.showToast(
         ApiError.msg(response.data['message']) ?? 'Failed to place order',
       );
-      return (success: false, orderIds: <String>[]);
+      return (success: false, orderIds: <String>[], otpRequired: false, phoneMasked: null);
     } on DioException catch (e) {
+      if (ApiError.codeFromDio(e) == 'COD_OTP_REQUIRED') {
+        final data = e.response?.data;
+        return (success: false, orderIds: <String>[], otpRequired: true, phoneMasked: data is Map ? data['phoneMasked'] as String? : null);
+      }
       DioExceptionHandler.handleDioException(e);
-      return (success: false, orderIds: <String>[]);
+      return (success: false, orderIds: <String>[], otpRequired: false, phoneMasked: null);
     } catch (e) {
       ToastUtil.showToast('Failed to place order');
-      return (success: false, orderIds: <String>[]);
+      return (success: false, orderIds: <String>[], otpRequired: false, phoneMasked: null);
     }
   }
 

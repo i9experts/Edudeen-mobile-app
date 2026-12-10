@@ -6,6 +6,7 @@ import 'package:book_store_app/app/components/custom_refresh_wrapper.dart';
 import 'package:book_store_app/app/components/skeleton.dart';
 import 'package:book_store_app/app/modules/checkout/utils/checkout_money.dart';
 import 'package:book_store_app/app/modules/checkout/widgets/coupon_code_list_tile.dart';
+import 'package:book_store_app/app/modules/checkout/widgets/delivery_offer_card.dart';
 import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
@@ -73,7 +74,9 @@ class CheckoutView extends StatelessWidget {
                 _orderList(),
                 _subscriptionUpsell(),
                 if (!controller.isAllDigital) shippingSection(size),
+                _deliveryOffer(),
                 _summary(),
+                _codNote(),
                 SizedBox(height: BaseSpacing.xl),
               ],
             ),
@@ -383,6 +386,40 @@ class CheckoutView extends StatelessWidget {
                 ),
               )
               .toList(),
+        ),
+      );
+    });
+  }
+
+  // ── Free delivery offer (server rules) ────────────────────────────────────
+
+  Widget _deliveryOffer() {
+    return Obx(() {
+      final offer = controller.deliveryOffer.value;
+      if (offer == null || !offer.visible) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 20, 6),
+        child: DeliveryOfferCard(offer: offer, busy: controller.isChoosingOffer.value, onChoose: controller.chooseDeliveryOffer),
+      );
+    });
+  }
+
+  /// Why cash on delivery is missing, if the server says so.
+  Widget _codNote() {
+    return Builder(builder: (context) {
+      final info = controller.codInfo;
+      final reason = info != null && !info.available ? info.reason : null;
+      if (reason == null || reason.isEmpty) return const SizedBox.shrink();
+      final cs = Theme.of(context).colorScheme;
+      return Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 0),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(Icons.info_outline_rounded, size: 18, color: Luxe.goldDeep),
+            const SizedBox(width: 8),
+            Expanded(child: Text(reason.tr, key: const Key('codReason'), style: TextStyle(fontSize: 13, height: 1.4, color: cs.onSurfaceVariant))),
+          ],
         ),
       );
     });

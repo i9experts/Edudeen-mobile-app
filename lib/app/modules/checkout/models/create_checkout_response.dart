@@ -12,7 +12,11 @@ class CreateCheckoutResponse {
   /// money on this exact order.
   final List<SubscriptionSavingsHint> subscriptionSavingsHints;
 
+  /// Cash-on-delivery facts for physical carts (null for digital-only).
+  final CodInfo? cod;
+
   CreateCheckoutResponse({
+    this.cod,
     required this.checkout,
     required this.allowedPaymentMethods,
     required this.summary,
@@ -21,6 +25,7 @@ class CreateCheckoutResponse {
 
   factory CreateCheckoutResponse.fromJson(Map<String, dynamic> json) {
     return CreateCheckoutResponse(
+      cod: json['cod'] is Map ? CodInfo.fromJson(Map<String, dynamic>.from(json['cod'] as Map)) : null,
       checkout: CheckoutSession.fromJson(json['checkout']),
       allowedPaymentMethods:
           List<String>.from(json['allowedPaymentMethods'] ?? []),
@@ -28,6 +33,41 @@ class CreateCheckoutResponse {
       subscriptionSavingsHints: (json['subscriptionSavingsHints'] as List? ?? [])
           .map((e) => SubscriptionSavingsHint.fromJson(e as Map<String, dynamic>))
           .toList(),
+    );
+  }
+}
+
+// ── Cash on delivery facts ───────────────────────────────────────────────────
+
+/// `data.cod` of create-checkout. Advisory: the server checks again when the
+/// order is placed.
+class CodInfo {
+  const CodInfo({this.available = true, this.reason, this.otpRequired = false, this.otpPhone, this.advanceAmount, this.advanceCurrency, this.advanceWithinHours = 24, this.feeTotal = 0});
+
+  final bool available;
+  final String? reason;
+
+  /// The buyer confirms the delivery phone with a code before placing.
+  final bool otpRequired;
+  final String? otpPhone;
+
+  /// Part to pay online after placing; null = none.
+  final double? advanceAmount;
+  final String? advanceCurrency;
+  final int advanceWithinHours;
+  final double feeTotal;
+
+  factory CodInfo.fromJson(Map<String, dynamic> json) {
+    final advance = json['advance'] is Map ? json['advance'] as Map : null;
+    return CodInfo(
+      available: json['available'] != false,
+      reason: json['reason'] as String?,
+      otpRequired: json['otpRequired'] == true,
+      otpPhone: json['otpPhone'] as String?,
+      advanceAmount: (advance?['amount'] as num?)?.toDouble(),
+      advanceCurrency: advance?['currency'] as String?,
+      advanceWithinHours: (advance?['payWithinHours'] as num?)?.toInt() ?? 24,
+      feeTotal: (json['feeTotal'] as num?)?.toDouble() ?? 0,
     );
   }
 }
