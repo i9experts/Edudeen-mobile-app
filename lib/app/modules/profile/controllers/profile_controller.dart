@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/modules/security/views/devices_view.dart';
 import 'package:book_store_app/app/data/services/currency_controller.dart';
 import 'package:book_store_app/core/design/luxe_overlays.dart';
 import 'package:book_store_app/config/app_config.dart';
@@ -92,6 +93,11 @@ class ProfileController extends GetxController {
             icon: AppIcons.changePassword,
             title: 'Change Password'.tr,
             onTap: () => Get.toNamed(Routes.CHANGE_PASSWORD),
+          ),
+          SettingsTile(
+            icon: AppIcons.changePassword,
+            title: 'Signed-in devices'.tr,
+            onTap: () => Get.to(() => const DevicesView()),
           ),
           SettingsTile(
             icon: AppIcons.notificationIcon,

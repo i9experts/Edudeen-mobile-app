@@ -1,3 +1,5 @@
+import 'package:book_store_app/app/modules/security/views/two_factor_view.dart';
+import 'package:book_store_app/app/modules/security/views/devices_view.dart';
 import 'package:book_store_app/app/components/custom_app_bar_two.dart';
 import 'package:book_store_app/app/modules/seller_password_security/controllers/seller_password_security_controller.dart';
 import 'package:book_store_app/core/design/luxe.dart';
@@ -60,6 +62,24 @@ class SellerPasswordSecurityView extends StatelessWidget {
                   loading: c.isSaving.value,
                   onPressed: c.canSave && !c.isSaving.value ? c.save : null,
                 )),
+            const SizedBox(height: 28),
+            Text('Sign-in security', style: TextStyle(fontFamily: Luxe.serif, fontSize: 20, fontWeight: FontWeight.w600, color: cs.onSurface)),
+            const SizedBox(height: 12),
+            _SecurityLink(
+              key: const Key('twoFactorLink'),
+              icon: Icons.verified_user_outlined,
+              title: 'Two-step sign-in',
+              text: 'Ask for a code from your authenticator app',
+              onTap: () => Get.to(() => const TwoFactorView()),
+            ),
+            const SizedBox(height: 10),
+            _SecurityLink(
+              key: const Key('devicesLink'),
+              icon: Icons.devices_rounded,
+              title: 'Signed-in devices',
+              text: 'See where you are signed in and sign out others',
+              onTap: () => Get.to(() => const DevicesView()),
+            ),
           ]),
         ),
       ),
@@ -134,5 +154,37 @@ class _StrengthBar extends StatelessWidget {
       const SizedBox(width: 10),
       Text(label!, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color)),
     ]);
+  }
+}
+
+class _SecurityLink extends StatelessWidget {
+  const _SecurityLink({super.key, required this.icon, required this.title, required this.text, required this.onTap});
+
+  final IconData icon;
+  final String title;
+  final String text;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: LuxeSurface(
+        padding: const EdgeInsets.all(14),
+        child: Row(children: [
+          Icon(icon, color: Luxe.goldDeep),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: cs.onSurface)),
+              Text(text, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+            ]),
+          ),
+          Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
+        ]),
+      ),
+    );
   }
 }

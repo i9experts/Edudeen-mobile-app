@@ -334,6 +334,17 @@ class ApiConstants {
       "$apiPrefix/checkout/remove-coupon/$checkoutId";
   static const String codPayment = "$apiPrefix/payment/cod-payment";
 
+  /// Seller two-step sign-in (authenticator app).
+  static const String twoFactorStatus = "$apiPrefix/auth/2fa/status";
+  static const String twoFactorSetup = "$apiPrefix/auth/2fa/setup";
+  static const String twoFactorEnable = "$apiPrefix/auth/2fa/enable";
+  static const String twoFactorDisable = "$apiPrefix/auth/2fa/disable";
+
+  /// Devices this account is signed in on.
+  static const String sessions = "$apiPrefix/users/sessions";
+  static String session(String id) => "$apiPrefix/users/sessions/$id";
+  static const String logoutOthers = "$apiPrefix/users/logout-others";
+
   /// Free delivery offer of one checkout (GET to read, POST `{choice}`).
   static String deliveryOffer(String checkoutId) => "$apiPrefix/checkout/$checkoutId/delivery-offer";
 

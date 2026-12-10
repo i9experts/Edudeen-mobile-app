@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/modules/security/widgets/login_code_sheet.dart';
 import 'dart:io';
 import 'package:book_store_app/utils/password_rules.dart';
 
@@ -297,11 +298,35 @@ class AuthController extends BaseController {
 
     try {
       final role = await AppPreferences.getIntentRole();
-      final authResponse = await _authRepository.login(
-        email: email.trim().toLowerCase(),
-        password: password,
-        role: role ?? "user",
-      );
+      final AuthResponseModel? authResponse;
+      _authRepository.loginCodes = const {};
+      while (true) {
+        try {
+          final answer = await _authRepository.login(
+            email: email.trim().toLowerCase(),
+            password: password,
+            role: role ?? "user",
+          );
+          authResponse = answer;
+          break;
+        } on LoginChallenge catch (challenge) {
+          // Too many wrong codes: stop here.
+          if (challenge.locked) {
+            ToastUtil.showToast(challenge.message, error: true);
+            return;
+          }
+          // An expired e-mail code: sign in again to get a new one.
+          if (challenge.expired) {
+            ToastUtil.showToast(challenge.message);
+            _authRepository.loginCodes = const {};
+            continue;
+          }
+          final code = await LoginCodeSheet.show(challenge);
+          if (code == null) return;
+          _authRepository.loginCodes = {challenge.isAuthenticator ? 'totp' : 'deviceCode': code};
+        }
+      }
+      _authRepository.loginCodes = const {};
       debugPrint("auth response: $authResponse");
       sellerIntent.value = role == 'seller';
       sellerLoginHint.value = authResponse == null && role != 'seller';

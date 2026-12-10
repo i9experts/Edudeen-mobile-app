@@ -240,6 +240,10 @@ class AuthRepository {
   }
 
   /// Login user
+  /// Extra codes for the next [login] calls: `totp` (seller authenticator)
+  /// or `deviceCode` (e-mailed for a new device). Set by the login flow.
+  Map<String, String> loginCodes = const {};
+
   Future<AuthResponseModel?> login({
     required String email,
     required String password,
@@ -248,7 +252,7 @@ class AuthRepository {
     try {
       final response = await _baseClient.post(
         ApiConstants.login,
-        data: {'email': email, 'password': password, 'role': role},
+        data: {'email': email, 'password': password, 'role': role, ...loginCodes},
         requiresAuth: false,
       );
 
@@ -299,8 +303,12 @@ class AuthRepository {
       return null;
     } on DioException catch (e) {
       debugPrint("❌ DioException: ${e.message}");
+      final challenge = LoginChallenge.from(e);
+      if (challenge != null) throw challenge;
       DioExceptionHandler.handleDioException(e);
       return null;
+    } on LoginChallenge {
+      rethrow;
     } catch (e) {
       debugPrint("❌ Login error: $e");
       return null;
@@ -319,7 +327,9 @@ class AuthRepository {
     try {
       // final token = await AppPreferences.getAccessTokenAsync();
 
-      await _baseClient.post(ApiConstants.logout);
+      // Sending the refresh token lets the server end this device's session.
+      final refresh = await AppPreferences.getRefreshToken();
+      await _baseClient.post(ApiConstants.logout, data: {if (refresh != null && refresh.isNotEmpty) 'refreshToken': refresh});
       await AppPreferences.clearAccessToken();
     } catch (e) {
       // Ignore API errors (401 is OK here)
@@ -543,4 +553,27 @@ class AuthRepository {
     }
   }
 
+}
+
+/// Login needs one more step: a code from the seller's authenticator app, or
+/// the code e-mailed for a device this account has not used before.
+class LoginChallenge implements Exception {
+  const LoginChallenge({required this.code, required this.message, this.locked = false, this.expired = false});
+
+  final String code;
+  final String message;
+  final bool locked;
+  final bool expired;
+
+  bool get isAuthenticator => code.startsWith('TOTP_');
+
+  /// The server asked for the code (not that a code was wrong).
+  bool get isFirstAsk => code.endsWith('_REQUIRED');
+
+  static LoginChallenge? from(DioException e) {
+    final code = ApiError.codeFromDio(e);
+    if (code == null || !(code.startsWith('TOTP_') || code.startsWith('DEVICE_CODE_'))) return null;
+    final data = e.response?.data as Map;
+    return LoginChallenge(code: code, message: ApiError.fromDio(e) ?? '', locked: data['locked'] == true, expired: data['expired'] == true);
+  }
 }

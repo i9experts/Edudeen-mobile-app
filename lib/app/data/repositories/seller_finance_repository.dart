@@ -1,3 +1,5 @@
+import 'package:book_store_app/app/network/api_error.dart';
+import 'package:book_store_app/app/modules/security/widgets/password_prompt.dart';
 import 'package:book_store_app/app/data/models/finance/earnings_models.dart';
 import 'package:book_store_app/app/data/models/finance/finance_dashboard_model.dart';
 import 'package:book_store_app/app/data/models/finance/finance_transaction_model.dart';
@@ -17,9 +19,30 @@ import 'package:flutter/material.dart';
 /// method here parses `response.data` as the payload itself (errors still
 /// throw a `DioException` and are handled the usual way).
 class SellerFinanceRepository {
-  SellerFinanceRepository({BaseClient? client}) : _client = client ?? BaseClient();
+  SellerFinanceRepository({BaseClient? client, Future<String?> Function(String? error)? askPassword})
+      : _client = client ?? BaseClient(),
+        _askPassword = askPassword ?? SellerPasswordPrompt.ask;
 
   final BaseClient _client;
+  final Future<String?> Function(String? error) _askPassword;
+
+  /// Moving money or changing payout details needs the account password. The
+  /// request goes without it first (social-only sellers have none); when the
+  /// server asks, the seller types it. Null = the seller cancelled.
+  Future<Response?> _withPassword(Future<Response> Function(Map<String, String> password) send) async {
+    var password = const <String, String>{};
+    while (true) {
+      try {
+        return await send(password);
+      } on DioException catch (e) {
+        final code = ApiError.codeFromDio(e);
+        if (code != 'PASSWORD_REQUIRED' && code != 'PASSWORD_INVALID') rethrow;
+        final typed = await _askPassword(code == 'PASSWORD_INVALID' ? ApiError.fromDio(e) : null);
+        if (typed == null || typed.isEmpty) return null;
+        password = {'password': typed};
+      }
+    }
+  }
 
   /// Hero tiles. Throws on failure so the screen can show error + Retry.
   Future<EarningsSummary> getEarningsSummary(String storeId) async {
@@ -167,11 +190,12 @@ class SellerFinanceRepository {
 
   Future<PayoutModel?> requestPayout(String storeId, {required double amount, required String payoutMethodId, String? notes}) async {
     try {
-      final response = await _client.post(
+      final response = await _withPassword((password) => _client.post(
         ApiConstants.financePayoutRequest(storeId),
-        data: {'amount': amount, 'payoutMethodId': payoutMethodId, if (notes != null && notes.isNotEmpty) 'notes': notes},
+        data: {'amount': amount, 'payoutMethodId': payoutMethodId, if (notes != null && notes.isNotEmpty) 'notes': notes, ...password},
         requiresAuth: true,
-      );
+      ));
+      if (response == null) return null;
       return PayoutModel.fromJson(response.data as Map<String, dynamic>);
     } on DioException catch (e) {
       DioExceptionHandler.handleDioException(e);
@@ -208,7 +232,7 @@ class SellerFinanceRepository {
     bool setAsDefault = false,
   }) async {
     try {
-      final response = await _client.post(
+      final response = await _withPassword((password) => _client.post(
         ApiConstants.financePayoutMethods(storeId),
         data: {
           'type': type,
@@ -219,9 +243,11 @@ class SellerFinanceRepository {
           if (routingNumber != null && routingNumber.isNotEmpty) 'routingNumber': routingNumber,
           if (externalAccountId != null && externalAccountId.isNotEmpty) 'externalAccountId': externalAccountId,
           'setAsDefault': setAsDefault,
+          ...password,
         },
         requiresAuth: true,
-      );
+      ));
+      if (response == null) return null;
       return PayoutMethodModel.fromJson(response.data as Map<String, dynamic>);
     } on DioException catch (e) {
       DioExceptionHandler.handleDioException(e);
@@ -245,7 +271,7 @@ class SellerFinanceRepository {
     String? externalAccountId,
   }) async {
     try {
-      final response = await _client.patch(
+      final response = await _withPassword((password) => _client.patch(
         ApiConstants.financePayoutMethodById(storeId, methodId),
         // Backend 5adba44 validates this PATCH with the full add DTO, so
         // `type` is required (400 "type must be one of the following
@@ -258,9 +284,11 @@ class SellerFinanceRepository {
           if (accountNumber != null && accountNumber.isNotEmpty) 'accountNumber': accountNumber,
           if (routingNumber != null) 'routingNumber': routingNumber,
           if (externalAccountId != null) 'externalAccountId': externalAccountId,
+          ...password,
         },
         requiresAuth: true,
-      );
+      ));
+      if (response == null) return null;
       return PayoutMethodModel.fromJson(response.data as Map<String, dynamic>);
     } on DioException catch (e) {
       DioExceptionHandler.handleDioException(e);
@@ -274,8 +302,8 @@ class SellerFinanceRepository {
 
   Future<bool> deletePayoutMethod(String storeId, String methodId) async {
     try {
-      await _client.delete(ApiConstants.financePayoutMethodById(storeId, methodId), requiresAuth: true);
-      return true;
+      final response = await _withPassword((password) => _client.delete(ApiConstants.financePayoutMethodById(storeId, methodId), data: password, requiresAuth: true));
+      return response != null;
     } on DioException catch (e) {
       DioExceptionHandler.handleDioException(e);
       return false;
@@ -288,8 +316,8 @@ class SellerFinanceRepository {
 
   Future<bool> setDefaultPayoutMethod(String storeId, String methodId) async {
     try {
-      await _client.patch(ApiConstants.financeSetDefaultPayoutMethod(storeId, methodId), requiresAuth: true);
-      return true;
+      final response = await _withPassword((password) => _client.patch(ApiConstants.financeSetDefaultPayoutMethod(storeId, methodId), data: password, requiresAuth: true));
+      return response != null;
     } on DioException catch (e) {
       DioExceptionHandler.handleDioException(e);
       return false;
