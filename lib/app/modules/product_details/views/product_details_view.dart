@@ -18,6 +18,7 @@ import 'package:book_store_app/app/modules/premium/views/premium_view.dart';
 import 'package:book_store_app/app/modules/product_details/widgets/buyer_extras_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:book_store_app/app/modules/product_details/widgets/book_versions_section.dart';
 
 class ProductDetailsView extends StatelessWidget {
   ProductDetailsView({super.key});
@@ -172,6 +173,9 @@ class ProductDetailsView extends StatelessWidget {
                       const SizedBox(height: 8),
                       Text(product.description, style: TextStyle(fontSize: 14, height: 1.55, color: cs.onSurface)),
 
+
+                      // Original / translations / sharh of the same book
+                      BookVersionsSection(productId: product.id, onOpen: controller.openVersion),
                       const SizedBox(height: 18),
 
                       // Reviews

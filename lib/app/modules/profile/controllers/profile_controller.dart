@@ -43,6 +43,11 @@ class ProfileController extends GetxController {
             onTap: () => Get.toNamed(Routes.myOrdersView),
           ),
           SettingsTile(
+            icon: AppIcons.billsIcon,
+            title: 'Returns & refunds'.tr,
+            onTap: () => Get.toNamed(Routes.myReturns),
+          ),
+          SettingsTile(
             icon: AppIcons.downloadIcon,
             title: 'My Library'.tr,
             onTap: () => Get.toNamed(Routes.library),

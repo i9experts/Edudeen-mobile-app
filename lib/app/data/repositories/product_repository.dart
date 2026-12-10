@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/data/models/book_version.dart';
 import 'package:book_store_app/app/modules/category/models/category_model.dart';
 import 'package:book_store_app/shared_prefrences/app_prefrences.dart';
 import 'package:book_store_app/app/modules/category/models/product_model.dart';
@@ -11,6 +12,23 @@ import 'package:flutter/material.dart';
 
 class ProductRepository {
   final BaseClient _baseClient = BaseClient();
+
+  /// GET /api/products/versions/:id. Empty when the book has no other edition
+  /// or on any failure (the section simply hides).
+  Future<List<BookVersion>> getVersions(String productId) async {
+    try {
+      final response = await _baseClient.get(ApiConstants.productVersions(productId));
+      final body = response.data;
+      if (body is! Map || body['success'] != true) return const [];
+      final data = body['data'];
+      final list = data is Map ? data['versions'] : null;
+      if (list is! List) return const [];
+      return [for (final v in list) if (v is Map) BookVersion.fromJson(Map<String, dynamic>.from(v))];
+    } catch (e) {
+      debugPrint('ProductRepository.getVersions failed: $e');
+      return const [];
+    }
+  }
   Future<ProductListResponse?> getProductsByCategory({
     String? categoryId,
     int page = 1,

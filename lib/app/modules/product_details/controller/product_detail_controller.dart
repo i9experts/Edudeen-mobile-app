@@ -28,7 +28,18 @@ class ProductDetailController extends GetxController {
   final RatingRepository _ratingRepository = RatingRepository();
 
   // ─── Arguments ────────────────────────────────────────────────────────────
-  late final String productId;
+  late String productId;
+
+  /// Shows another edition of the same book on this screen.
+  Future<void> openVersion(String id) async {
+    if (id.isEmpty || id == productId || isLoading.value) return;
+    productId = id;
+    reviews.clear();
+    reviewStats.value = const ReviewStats();
+    canReview.value = null;
+    hasReviewed.value = null;
+    await Future.wait([fetchProductDetails(), fetchReviews()]);
+  }
 
   // ─── State ────────────────────────────────────────────────────────────────
   final Rx<ProductModel?> product = Rx<ProductModel?>(null);

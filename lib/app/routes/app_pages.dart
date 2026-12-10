@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/modules/returns/views/my_returns_view.dart';
 import 'package:book_store_app/app/modules/photo_search/controllers/photo_search_controller.dart';
 import 'package:book_store_app/app/modules/photo_search/views/photo_search_view.dart';
 import 'package:book_store_app/app/modules/home/controllers/home_controller.dart';
@@ -305,6 +306,7 @@ class AppPages {
     GetPage(name: Routes.sharedWishlist, page: () => const SharedWishlistView()),
     GetPage(name: Routes.referrals, page: () => const ReferralsView()),
     GetPage(name: Routes.myReviews, page: () => const MyReviewsView()),
+    GetPage(name: Routes.myReturns, page: () => const MyReturnsView()),
     GetPage(name: Routes.shelf, page: () => const ShelfView()),
     GetPage(name: Routes.learningPaths, page: () => const LearningPathsView()),
     GetPage(

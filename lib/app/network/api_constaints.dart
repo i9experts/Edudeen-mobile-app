@@ -261,6 +261,7 @@ class ApiConstants {
       "$apiPrefix/orders/return-request/$orderId";
 
   // ============ Refund Request Endpoints (item-level, supersedes return-request) ============
+  static const String myRefundRequests = '$apiPrefix/refund-request/mine';
   static const String createRefundRequest = "$apiPrefix/refund-request";
   static String refundRequestsForOrder(String orderId) =>
       "$apiPrefix/refund-request/order/$orderId";
@@ -792,6 +793,9 @@ class ApiConstants {
       '$apiPrefix/store/$storeId/announcement';
 
   // ============ Products: Storefront Promotion Sections — buyer (public) ======
+  /// Other editions of the same book (original, translations, sharh).
+  static String productVersions(String idOrSlug) =>
+      '$apiPrefix/products/versions/$idOrSlug';
   static String productsPinned(String storeId) =>
       '$apiPrefix/products/store/$storeId/pinned';
   static String productsNewArrivals(String storeId, {int limit = 12}) =>

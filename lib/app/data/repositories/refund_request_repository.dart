@@ -64,6 +64,20 @@ class RefundRequestRepository {
     }
   }
 
+  /// GET /api/refund-request/mine: the buyer's own requests, newest first.
+  /// Throws on failure so the screen can show a Retry.
+  Future<List<RefundRequestModel>> listMine() async {
+    final response = await _client.get(ApiConstants.myRefundRequests, requiresAuth: true);
+    final body = response.data;
+    if (body is! Map || body['success'] != true) {
+      throw StateError('refund-request/mine was not successful');
+    }
+    return [
+      for (final e in (body['data'] as List? ?? const []))
+        if (e is Map) RefundRequestModel.fromJson(Map<String, dynamic>.from(e)),
+    ];
+  }
+
   /// GET /api/refund-request/order/:orderId
   Future<List<RefundRequestModel>> listForOrder(String orderId) async {
     try {
