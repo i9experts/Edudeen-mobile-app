@@ -6,12 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 // at least 20 characters (now 5)", "Shipping weight is required",
 // "Shipping weight can't be more than 50 kg".
 void main() {
-  test('title: normalised like the server, then >= 10', () {
-    expect(ListingRules.validateTitle('Short'), contains('(now 5)'));
-    expect(ListingRules.validateTitle('   Grade   5  '), contains('(now 7)'), reason: 'spaces collapsed');
-    expect(ListingRules.validateTitle('<b>Grade</b> 5'), isNotNull, reason: 'tags stripped');
-    expect(ListingRules.validateTitle('Grade 5 English Workbook'), isNull);
+  test('title: only an empty one is refused; short ones get a warning', () {
+    expect(ListingRules.validateTitle('Short'), isNull);
     expect(ListingRules.validateTitle(''), isNotNull);
+    expect(ListingRules.validateTitle('<b></b>'), isNotNull, reason: 'tags stripped');
+    expect(ListingRules.titleWarning('   Grade   5  '), contains('(7 characters)'), reason: 'spaces collapsed');
+    expect(ListingRules.titleWarning('Grade 5 English Workbook'), isNull);
+    expect(ListingRules.titleWarning(''), isNull);
   });
 
   test('description: required, >= 20', () {

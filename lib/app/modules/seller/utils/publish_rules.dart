@@ -104,8 +104,9 @@ class PublishRules {
 
 /// Listing text and weight rules the API enforces on create, drafts
 /// included (backend 5adba44):
-/// - title: tags stripped, spaces collapsed, then >= 10 characters
-///   (product-quality.util.ts normalizeTitle / assertTitleRule)
+/// - title: tags stripped, spaces collapsed; only an empty one is refused.
+///   Under 15 characters is saved with a quality warning
+///   (product-quality.util.ts normalizeTitle / shortTitleWarning)
 /// - description: required, >= 20 characters (price-rules.util.ts
 ///   assertDescriptionRule)
 /// - physical variant shippingWeight: required, `"<number> [kg|g]"`, 1 g to
@@ -113,7 +114,7 @@ class PublishRules {
 class ListingRules {
   ListingRules._();
 
-  static const minTitle = 10;
+  static const recommendedTitle = 15;
   static const minDescription = 20;
   static const minWeightKg = 0.001;
   static const maxWeightKg = 50.0;
@@ -121,11 +122,14 @@ class ListingRules {
   static String normalizeTitle(String raw) =>
       raw.replaceAll(RegExp(r'<[^>]*>'), ' ').replaceAll(RegExp('[<>]'), '').replaceAll(RegExp(r'\s+'), ' ').trim();
 
-  static String? validateTitle(String raw) {
+  static String? validateTitle(String raw) =>
+      normalizeTitle(raw).isEmpty ? 'Add a product name.' : null;
+
+  /// Advice only: a short title still saves.
+  static String? titleWarning(String raw) {
     final len = normalizeTitle(raw).length;
-    if (len == 0) return 'Add a product name.';
-    if (len < minTitle) return 'Use at least $minTitle characters so buyers know what it is (now $len).';
-    return null;
+    if (len == 0 || len >= recommendedTitle) return null;
+    return 'Short title ($len characters). Buyers find it more easily with at least $recommendedTitle.';
   }
 
   static String? validateDescription(String raw) {

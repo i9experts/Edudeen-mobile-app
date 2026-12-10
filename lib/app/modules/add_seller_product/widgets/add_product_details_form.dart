@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/modules/seller/utils/publish_rules.dart';
 import 'package:book_store_app/app/modules/add_seller_product/controllers/add_seller_product_controller.dart';
 import 'package:book_store_app/app/modules/add_seller_product/widgets/digital_file_upload_tile.dart';
 import 'package:book_store_app/app/modules/add_seller_product/widgets/product_publish_mode_selector.dart';
@@ -38,7 +39,8 @@ class AddProductDetailsForm extends StatelessWidget {
               Obx(() => FormFieldSection(
                     label: 'Product Name',
                     required: true,
-                    hint: 'At least 10 characters, e.g. Grade 5 Complete Course Book Set - Publisher Name',
+                    hint: ListingRules.titleWarning(controller.productName.value) ??
+                        'Best with 15 characters or more, e.g. Grade 5 Complete Course Book Set - Publisher Name',
                     error: controller.titleError.value,
                     child: SellerInput(
                       controller: controller.nameCtrl,
