@@ -119,6 +119,7 @@ abstract class Routes {
   static const sellerInventory = '/seller/inventory';
   static const sellerStoreSettings = '/seller/store-settings';
   static const sellerShipping = '/seller/shipping';
+  static const sellerCodRules = '/seller/cod-rules';
   static const sellerCourseBuilder = '/seller/course-builder';
   static const sellerStudents = '/seller/students';
   static const aiStudioHistory = '/seller/ai-studio/history';

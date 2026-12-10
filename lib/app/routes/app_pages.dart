@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/modules/seller_cod_rules/views/seller_cod_rules_view.dart';
 import 'package:book_store_app/app/modules/returns/views/my_returns_view.dart';
 import 'package:book_store_app/app/modules/photo_search/controllers/photo_search_controller.dart';
 import 'package:book_store_app/app/modules/photo_search/views/photo_search_view.dart';
@@ -307,6 +308,7 @@ class AppPages {
     GetPage(name: Routes.referrals, page: () => const ReferralsView()),
     GetPage(name: Routes.myReviews, page: () => const MyReviewsView()),
     GetPage(name: Routes.myReturns, page: () => const MyReturnsView()),
+    GetPage(name: Routes.sellerCodRules, page: () => const SellerCodRulesView()),
     GetPage(name: Routes.shelf, page: () => const ShelfView()),
     GetPage(name: Routes.learningPaths, page: () => const LearningPathsView()),
     GetPage(

@@ -64,6 +64,30 @@ class TrustException implements Exception {
   final String message;
 }
 
+/// The store's own cash-on-delivery rules.
+class CodRules {
+  const CodRules({this.maxCodPKR, this.blockFrom, this.alwaysOtp = false, this.codEnabled = true});
+
+  /// Largest COD order in rupees; null = no limit.
+  final int? maxCodPKR;
+
+  /// null | medium | high: buyers at this risk level and above cannot use COD.
+  final String? blockFrom;
+
+  /// Ask every COD buyer for a phone code.
+  final bool alwaysOtp;
+
+  /// Whether the store offers COD at all (changed in Store settings).
+  final bool codEnabled;
+
+  factory CodRules.fromJson(Map<String, dynamic> json) => CodRules(
+        maxCodPKR: (json['maxCodPKR'] as num?)?.toInt(),
+        blockFrom: json['blockFrom'] == 'medium' || json['blockFrom'] == 'high' ? json['blockFrom'] as String : null,
+        alwaysOtp: json['alwaysOtp'] == true,
+        codEnabled: json['codEnabled'] != false,
+      );
+}
+
 class TrustRepository {
   TrustRepository({BaseClient? client}) : _client = client ?? BaseClient();
   final BaseClient _client;
@@ -109,4 +133,25 @@ class TrustRepository {
         );
         return CodAdvance.fromJson(Map<String, dynamic>.from(response.data['data'] as Map));
       });
+
+  /// GET /api/store/:storeId/cod-rules. Throws on failure.
+  Future<CodRules> getStoreRules(String storeId) async {
+    final res = await _client.get(ApiConstants.storeCodRules(storeId), requiresAuth: true);
+    return CodRules.fromJson(Map<String, dynamic>.from((res.data as Map)['data'] as Map));
+  }
+
+  /// PUT /api/store/:storeId/cod-rules. Throws a message to show.
+  Future<CodRules> saveStoreRules(String storeId, CodRules rules) async {
+    const fallback = 'Could not save your rules.';
+    try {
+      final res = await _client.put(
+        ApiConstants.storeCodRules(storeId),
+        data: {'maxCodPKR': rules.maxCodPKR, 'blockFrom': rules.blockFrom, 'alwaysOtp': rules.alwaysOtp},
+        requiresAuth: true,
+      );
+      return CodRules.fromJson(Map<String, dynamic>.from((res.data as Map)['data'] as Map));
+    } on DioException catch (e) {
+      throw ApiError.fromDio(e) ?? fallback;
+    }
+  }
 }

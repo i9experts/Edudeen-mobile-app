@@ -137,6 +137,7 @@ class SellerSettingsController extends GetxController {
         SettingsTile(icon: Icons.storefront_outlined, title: 'Store profile', subtitle: storeName.value.isNotEmpty ? storeName.value : null, onTap: () => Get.toNamed(Routes.sellerStoreProfile)),
         SettingsTile(icon: Icons.view_carousel_outlined, title: 'Storefront banners', onTap: () => Get.toNamed(Routes.sellerStoreBanners)),
         SettingsTile(icon: Icons.local_shipping_outlined, title: 'Shipping', subtitle: 'Zones & delivery days', onTap: () => Get.toNamed(Routes.sellerShipping)),
+        SettingsTile(icon: Icons.payments_outlined, title: 'Cash on delivery rules', subtitle: 'Limits and buyer checks', onTap: () => Get.toNamed(Routes.sellerCodRules)),
         SettingsTile(icon: Icons.settings_outlined, title: 'Store settings', subtitle: 'COD, returns, ships from', onTap: () => Get.toNamed(Routes.sellerStoreSettings)),
       ]),
       SettingsSection(header: 'Account', tiles: [
