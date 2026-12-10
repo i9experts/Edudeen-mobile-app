@@ -20,6 +20,7 @@ class _Client extends BaseClient {
     Map<String, dynamic>? queryParameters,
     bool requiresAuth = true,
     Map<String, dynamic>? headers,
+    Duration? receiveTimeout,
   }) async {
     urls.add(url);
     if (status >= 400) {

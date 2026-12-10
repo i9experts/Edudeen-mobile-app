@@ -14,7 +14,7 @@ dynamic _f(String n) => jsonDecode(File('test/fixtures/premium_$n.json').readAsS
 class _Client extends BaseClient {
   final posts = <String, ({dynamic data, Map<String, dynamic>? headers})>{};
   @override
-  Future<Response> post(String url, {dynamic data, Map<String, dynamic>? queryParameters, bool requiresAuth = true, Map<String, dynamic>? headers}) async {
+  Future<Response> post(String url, {dynamic data, Map<String, dynamic>? queryParameters, bool requiresAuth = true, Map<String, dynamic>? headers, Duration? receiveTimeout}) async {
     posts[url] = (data: data, headers: headers);
     return Response(requestOptions: RequestOptions(path: url), statusCode: 201, data: {'success': true, 'data': {'_id': 'pay1', 'status': 'pending'}});
   }

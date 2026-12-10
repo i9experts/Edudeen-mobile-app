@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:convert';
 
 import 'package:book_store_app/app/modules/seller_orders/controllers/seller_orders_controller.dart' show FreeClaim;

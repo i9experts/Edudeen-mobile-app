@@ -29,7 +29,7 @@ class _StoreClient extends BaseClient {
   _StoreClient(this.message);
   final String message;
   @override
-  Future<Response> post(String url, {dynamic data, Map<String, dynamic>? queryParameters, bool requiresAuth = true, Map<String, dynamic>? headers}) async =>
+  Future<Response> post(String url, {dynamic data, Map<String, dynamic>? queryParameters, bool requiresAuth = true, Map<String, dynamic>? headers, Duration? receiveTimeout}) async =>
       throw _bad(url, message);
 }
 

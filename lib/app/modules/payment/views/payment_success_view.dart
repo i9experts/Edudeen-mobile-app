@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/data/repositories/trust_repository.dart';
 import 'package:book_store_app/app/modules/trust/widgets/advance_banner.dart';
 import 'package:book_store_app/app/modules/myorders/models/my_order_model.dart';
 import 'package:book_store_app/app/modules/payment/controllers/payment_success_controller.dart';
@@ -15,10 +16,13 @@ import 'package:get/get.dart';
 /// The per-package payment status and Download shortcut are not shown: the
 /// hand-off carries only order ids and the COD amount, and nothing is faked.
 class PaymentSuccessView extends StatelessWidget {
-  PaymentSuccessView({super.key, PaymentSuccessController? controller})
+  PaymentSuccessView({super.key, PaymentSuccessController? controller, this.trustRepository})
     : controller = Get.put(controller ?? PaymentSuccessController());
 
   final PaymentSuccessController controller;
+
+  /// Lets tests keep the advance banner off the network.
+  final TrustRepository? trustRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -134,7 +138,7 @@ class PaymentSuccessView extends StatelessWidget {
                         () => Column(
                           children: [
                             for (final o in controller.packages)
-                              if (o.paymentType == 'cash_on_delivery') AdvanceBanner(key: ValueKey(o.orderId), orderId: o.orderId),
+                              if (o.paymentType == 'cash_on_delivery') AdvanceBanner(key: ValueKey(o.orderId), orderId: o.orderId, repository: trustRepository),
                           ],
                         ),
                       ),

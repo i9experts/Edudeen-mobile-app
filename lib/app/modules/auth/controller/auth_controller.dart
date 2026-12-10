@@ -298,7 +298,7 @@ class AuthController extends BaseController {
 
     try {
       final role = await AppPreferences.getIntentRole();
-      final AuthResponseModel? authResponse;
+      AuthResponseModel? authResponse;
       _authRepository.loginCodes = const {};
       while (true) {
         try {

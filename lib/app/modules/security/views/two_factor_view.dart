@@ -6,7 +6,6 @@ import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:book_store_app/utils/toast_util.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Seller two-step sign-in: turn it on with an authenticator app (recovery

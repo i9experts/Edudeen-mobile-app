@@ -40,7 +40,7 @@ class _Client extends BaseClient {
   }
 
   @override
-  Future<Response> post(String url, {dynamic data, Map<String, dynamic>? queryParameters, bool requiresAuth = true, Map<String, dynamic>? headers}) async {
+  Future<Response> post(String url, {dynamic data, Map<String, dynamic>? queryParameters, bool requiresAuth = true, Map<String, dynamic>? headers, Duration? receiveTimeout}) async {
     calls[url] = data;
     return Response(requestOptions: RequestOptions(path: url), statusCode: 201, data: {
       'success': true,

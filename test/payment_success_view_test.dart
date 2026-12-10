@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/data/repositories/trust_repository.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -27,9 +28,14 @@ class _Orders extends OrderRepository {
   }
 }
 
+class _NoAdvance extends TrustRepository {
+  @override
+  Future<CodAdvance?> advance(String orderId) async => throw const TrustException('none');
+}
+
 Future<void> _open(WidgetTester tester, PaymentSuccessArgs args, _Orders repo) async {
   await tester.pumpWidget(const GetMaterialApp(home: SizedBox()));
-  Get.to(() => PaymentSuccessView(controller: PaymentSuccessController(orders: repo, confetti: false)), arguments: args);
+  Get.to(() => PaymentSuccessView(controller: PaymentSuccessController(orders: repo, confetti: false), trustRepository: _NoAdvance()), arguments: args);
   await tester.pump();
   await tester.pump(const Duration(seconds: 1));
 }

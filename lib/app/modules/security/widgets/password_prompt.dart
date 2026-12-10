@@ -1,7 +1,6 @@
 import 'package:book_store_app/core/design/luxe_overlays.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 /// "Enter your password to continue" before money moves. Null = cancelled.
 class SellerPasswordPrompt {
