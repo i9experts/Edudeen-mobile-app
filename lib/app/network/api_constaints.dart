@@ -300,6 +300,9 @@ class ApiConstants {
   // Keyword product search + per-user recent searches / recently viewed
   // (`solvexo-api`'s `api/search/*`, SearchController).
   static const String searchProducts = '$apiPrefix/search/products';
+
+  /// Search by photo (multipart field `image`, guests allowed).
+  static const String searchByImage = '$apiPrefix/search/by-image';
   static const String recentSearches = '$apiPrefix/search/recent';
   static String deleteRecentSearch(String searchId) =>
       '$apiPrefix/search/recent/$searchId';

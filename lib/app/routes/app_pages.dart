@@ -1,3 +1,6 @@
+import 'package:book_store_app/app/modules/photo_search/controllers/photo_search_controller.dart';
+import 'package:book_store_app/app/modules/photo_search/views/photo_search_view.dart';
+import 'package:book_store_app/app/modules/home/controllers/home_controller.dart';
 import 'package:get/get.dart';
 import '../modules/contact_us/bindings/contact_us_binding.dart';
 import '../modules/contact_us/views/contact_us_view.dart';
@@ -511,6 +514,15 @@ class AppPages {
       name: Routes.searchView,
       page: () => SearchView(),
       binding: SearchBinding(),
+    ),
+    GetPage(
+      name: Routes.photoSearch,
+      page: () => const PhotoSearchView(),
+      binding: BindingsBuilder(() {
+        Get.lazyPut(() => PhotoSearchController());
+        // The result cards use the home cart/wishlist state.
+        if (!Get.isRegistered<HomeController>()) Get.lazyPut(() => HomeController(), fenix: true);
+      }),
     ),
     GetPage(
       name: Routes.cartView,

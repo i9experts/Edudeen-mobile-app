@@ -68,6 +68,11 @@ class AppImagePicker {
     );
   }
 
+  /// Opens the camera or the gallery directly (screens that draw their own
+  /// choice UI). Same permission flow as [show]; null = nothing picked.
+  static Future<File?> pick(ImageSource source, {double maxSide = 1024}) =>
+      source == ImageSource.camera ? _fromCamera(maxSide) : _fromGallery(maxSide);
+
   // ── Pick methods ────────────────────────────────────────────────────────────
 
   static Future<File?> _fromGallery(double maxSide) async {

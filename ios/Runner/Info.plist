@@ -56,11 +56,11 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Edudeen uses the camera only when you take a photo to upload, such as a payment proof, a return photo or your profile picture.</string>
+	<string>Edudeen uses the camera only when you take a photo to upload, such as a payment proof, a return photo, your profile picture or a search by photo.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Edudeen uses your location only while the app is open, to pick your delivery address on the map.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Edudeen opens your photos only to upload the picture you choose, such as a payment proof, a review photo or your profile picture.</string>
+	<string>Edudeen opens your photos only to upload the picture you choose, such as a payment proof, a review photo, your profile picture or a search by photo.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UIBackgroundModes</key>

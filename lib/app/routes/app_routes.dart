@@ -17,6 +17,7 @@ abstract class Routes {
   static const sellerStorefront = '/store/storefront';
   static const storesView = '/store/stores';
   static const searchView = '/search';
+  static const photoSearch = '/search/photo';
   static const cartView = '/cart';
   static const checkoutView = '/checkout';
   static const paymentSuccessView = '/payment/payment_success_view';

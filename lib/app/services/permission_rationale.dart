@@ -18,9 +18,9 @@ class PermissionRationale {
 
   static String body(PermissionKind k) => switch (k) {
         PermissionKind.camera =>
-          'Edudeen uses the camera only when you take a photo to upload, such as a payment proof, a return photo or your profile picture.'.tr,
+          'Edudeen uses the camera only when you take a photo to upload, such as a payment proof, a return photo, your profile picture or a search by photo.'.tr,
         PermissionKind.photos =>
-          'Edudeen opens your photos only to upload the picture you choose, such as a payment proof, a review photo or your profile picture.'.tr,
+          'Edudeen opens your photos only to upload the picture you choose, such as a payment proof, a review photo, your profile picture or a search by photo.'.tr,
         PermissionKind.notifications =>
           'Get updates about your orders, downloads, messages and offers. You can change this anytime in Notification Preferences.'.tr,
       };

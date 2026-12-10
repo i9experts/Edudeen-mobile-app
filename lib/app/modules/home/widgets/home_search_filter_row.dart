@@ -2,6 +2,7 @@ import 'package:book_store_app/app/components/product_filter_bottom_sheet.dart';
 import 'package:book_store_app/app/modules/home/controllers/home_controller.dart';
 import 'package:book_store_app/app/modules/home/widgets/home_search_bar.dart';
 import 'package:book_store_app/app/modules/home/widgets/icon_badge.dart';
+import 'package:book_store_app/app/modules/photo_search/widgets/photo_search_button.dart';
 import 'package:book_store_app/config/resources/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -34,9 +35,16 @@ class HomeSearchFilterRow extends StatelessWidget {
     // so only the filter button needs an explicit right inset here — an
     // outer padding on this whole row would double up on the left.
     return HomeSearchBar(
-      child: GestureDetector(
-        onTap: () => _showFilterSheet(context),
-        child: IconBadge(icon: AppIcons.filterIcon),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const PhotoSearchButton(),
+          const SizedBox(width: 8),
+          GestureDetector(
+            onTap: () => _showFilterSheet(context),
+            child: IconBadge(icon: AppIcons.filterIcon),
+          ),
+        ],
       ),
     );
   }

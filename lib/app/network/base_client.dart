@@ -33,6 +33,7 @@ class BaseClient {
     Map<String, dynamic>? queryParameters,
     bool requiresAuth = true,
     Map<String, dynamic>? headers,
+    Duration? receiveTimeout,
   }) async {
     final dio = await DioService.getDio();
     if (kDebugMode) debugPrint("POST → $url");
@@ -47,6 +48,7 @@ class BaseClient {
         contentType: data is FormData ? null : 'application/json',
         headers: headers,
         extra: {'requiresAuth': requiresAuth},
+        receiveTimeout: receiveTimeout,
       ),
     );
   }

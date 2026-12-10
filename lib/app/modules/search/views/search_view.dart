@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/modules/photo_search/widgets/photo_search_button.dart';
 import 'package:book_store_app/app/components/app_search_field.dart';
 import 'package:book_store_app/app/components/common_image_view.dart';
 import 'package:book_store_app/app/components/custom_text.dart';
@@ -82,6 +83,7 @@ class SearchView extends StatelessWidget {
                         )
                       : null,
                   staticHint: 'Search',
+                  trailing: const PhotoSearchButton(),
                   rotatingHints: _categoryController.categoryTrees
                       .map((cat) => cat.name)
                       .toList(),
