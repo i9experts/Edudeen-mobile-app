@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:book_store_app/app/modules/seller_orders/controllers/seller_orders_controller.dart' show FreeClaim;
 import 'package:book_store_app/app/modules/seller_returns/models/seller_return_item.dart';
 import 'package:book_store_app/app/network/api_constaints.dart';
@@ -12,6 +14,94 @@ class SellerOrdersRepository {
   SellerOrdersRepository({BaseClient? client}) : _client = client ?? BaseClient();
 
   final BaseClient _client;
+
+  // ─── Couriers (booking, PostEx airway bill, failed attempts) ─────────────
+
+  /// Couriers Edudeen has set up. Empty (booking card hidden) on any failure.
+  Future<List<({String id, String label})>> listCouriers() async {
+    try {
+      final res = await _client.get(ApiConstants.couriers, requiresAuth: true);
+      final list = res.data is Map ? res.data['data'] : null;
+      if (list is! List) return const [];
+      return [
+        for (final c in list)
+          if (c is Map && c['configured'] == true) (id: '${c['id']}', label: '${c['label'] ?? c['id']}'),
+      ];
+    } catch (e) {
+      debugPrint('❌ listCouriers: $e');
+      return const [];
+    }
+  }
+
+  /// POST /api/couriers/shipments. Throws a message to show.
+  Future<void> bookShipment({required String storeId, required String orderId, required String courier, double? weightKg}) async {
+    try {
+      final res = await _client.post(
+        ApiConstants.courierShipments,
+        data: {'orderId': orderId, 'storeId': storeId, 'courier': courier, if (weightKg != null) 'weightKg': weightKg},
+        requiresAuth: true,
+      );
+      if (res.data is Map && res.data['success'] == true) return;
+      throw ApiError.msg(res.data is Map ? res.data['message'] : null) ?? 'Could not book this shipment.';
+    } on DioException catch (e) {
+      throw ApiError.fromDio(e) ?? 'Could not book this shipment.';
+    }
+  }
+
+  /// The Edudeen warehouse where PostEx parcels are dropped off.
+  Future<String?> postexDropOff() async {
+    try {
+      final res = await _client.get(ApiConstants.postexDropOff, requiresAuth: true);
+      final data = res.data is Map ? res.data['data'] : null;
+      final address = data is Map ? data['address']?.toString().trim() : null;
+      return (address ?? '').isEmpty ? null : address;
+    } catch (e) {
+      debugPrint('❌ postexDropOff: $e');
+      return null;
+    }
+  }
+
+  /// The airway bill PDF. Throws PostEx's own message when it refuses.
+  Future<Uint8List> postexAirwayBill({required String storeId, required String orderId}) async {
+    const fallback = 'Could not get the PDF from PostEx.';
+    try {
+      final res = await _client.get(
+        ApiConstants.postexAirwayBill,
+        queryParameters: {'storeId': storeId, 'orderId': orderId},
+        requiresAuth: true,
+        responseType: ResponseType.bytes,
+      );
+      final bytes = res.data;
+      if (bytes is List<int> && bytes.isNotEmpty) return Uint8List.fromList(bytes);
+      throw fallback;
+    } on DioException catch (e) {
+      // The error body is JSON, but it arrives as bytes on this call.
+      String? message;
+      final body = e.response?.data;
+      if (body is List<int>) {
+        try {
+          final json = jsonDecode(utf8.decode(body));
+          if (json is Map) message = ApiError.msg(json['message']);
+        } catch (_) {}
+      }
+      throw message ?? fallback;
+    }
+  }
+
+  /// After a failed delivery attempt: `retry` or `return`, with a note.
+  Future<void> postexAdvice({required String storeId, required String orderId, required String advice, required String remarks}) async {
+    const fallback = 'Could not send this to PostEx.';
+    try {
+      final res = await _client.post(
+        ApiConstants.postexAdvice,
+        data: {'storeId': storeId, 'orderId': orderId, 'advice': advice, 'remarks': remarks},
+        requiresAuth: true,
+      );
+      if (res.data is Map && res.data['success'] == false) throw ApiError.msg(res.data['message']) ?? fallback;
+    } on DioException catch (e) {
+      throw ApiError.fromDio(e) ?? fallback;
+    }
+  }
 
   // ─── GET /api/orders/seller-free-claims/:storeId ──────────────────────────
   // Verified: {success, data:{claims:[], total, page, totalPages}}. Throws.

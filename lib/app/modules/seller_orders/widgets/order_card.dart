@@ -53,6 +53,8 @@ class OrderCard extends StatelessWidget {
       onTap: _openDetail,
       badges: [
         if (order.shipByDeadline != null) ShipByBadge(due: order.shipByDeadline!),
+        if (order.hold != null) const LuxeBadge('On hold', icon: Icons.pause_circle_outline_rounded),
+        if (order.trust != null && !order.trust!.isLow) LuxeBadge(order.trust!.label, icon: Icons.shield_outlined),
       ],
       note: order.status == OrderStatus.cancelled && order.cancelReason != null ? 'Buyer cancelled: ${order.cancelReason}' : null,
       actions: _isCompleted

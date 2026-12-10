@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/modules/seller_orders/widgets/courier_widgets.dart';
 import 'package:book_store_app/app/components/custom_app_bar_two.dart';
 import 'package:book_store_app/app/components/custom_refresh_wrapper.dart';
 import 'package:book_store_app/app/modules/seller_orders/controllers/seller_order_detail_controller.dart';
@@ -49,6 +50,8 @@ class SellerOrderDetailView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _StatusCard(order: order),
+                if (order.hold != null) ...[gap, OrderHoldCard(hold: order.hold!)],
+                if (order.trust != null) ...[gap, BuyerRiskCard(trust: order.trust!)],
                 if (order.shipByDeadline != null) ...[
                   gap,
                   Align(alignment: AlignmentDirectional.centerStart, child: ShipByBadge(due: order.shipByDeadline!)),
@@ -98,6 +101,10 @@ class SellerOrderDetailView extends StatelessWidget {
                   rows: [
                     _Row('Method', order.isCod ? 'Cash on Delivery' : _formatPaymentType(order.paymentType)),
                     if (order.isCod) _Row('Cash collected by', order.effectiveCodCollector == 'platform' ? 'Edudeen courier' : 'You'),
+                    if ((order.advancePaid ?? 0) > 0) ...[
+                      _Row('Paid online in advance', order.money(order.advancePaid!)),
+                      _Row('Cash to collect', order.money(order.cashDue)),
+                    ],
                     _Row('Status', order.paymentLabel, valueColor: order.isPaid ? const Color(0xFF17A07A) : const Color(0xFFB97A14)),
                   ],
                 ),
@@ -106,6 +113,11 @@ class SellerOrderDetailView extends StatelessWidget {
                   DetailCard(icon: Icons.local_shipping_outlined, title: 'Courier & tracking', child: TrackingBlock(tracking: order.tracking!)),
                   gap,
                 ],
+                if (order.shipment?.isPostex ?? false) ...[
+                  PostexParcelCard(orderId: order.id, shipment: order.shipment!, onChanged: ctrl.refreshOrder),
+                  gap,
+                ],
+                if (order.canBookCourier) CourierBookingCard(orderId: order.id, onBooked: ctrl.refreshOrder),
                 DetailCard(icon: Icons.timeline_rounded, title: 'Status', child: OrderTimeline(steps: buildTimeline(order))),
                 gap,
                 DetailCard(

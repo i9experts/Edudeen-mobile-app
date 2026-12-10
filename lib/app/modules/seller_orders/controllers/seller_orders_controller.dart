@@ -230,6 +230,18 @@ class SellerOrder {
   final DateTime? cancelledAt;
   final OrderTrackingInfo? tracking;
 
+  /// Set while the Edudeen team holds the order: do not ship it yet.
+  final SellerOrderHold? hold;
+
+  /// Edudeen's buyer-risk check for a COD order.
+  final SellerOrderTrust? trust;
+
+  /// Part of the COD the buyer already paid online.
+  final double? advancePaid;
+
+  /// Courier booking made through Edudeen (detail call only).
+  final SellerShipment? shipment;
+
   const SellerOrder({
     required this.id,
     required this.orderNumber,
@@ -257,6 +269,10 @@ class SellerOrder {
     this.deliveredAt,
     this.cancelledAt,
     this.tracking,
+    this.hold,
+    this.trust,
+    this.advancePaid,
+    this.shipment,
   });
 
   /// Only while the package still has to go out.
@@ -333,6 +349,10 @@ class SellerOrder {
         deliveredAt: deliveredAt,
         cancelledAt: cancelledAt,
         tracking: tracking,
+        hold: hold,
+        trust: trust,
+        advancePaid: advancePaid,
+        shipment: shipment,
       );
 
   /// Builds the order from the single-order detail answer
@@ -375,11 +395,29 @@ class SellerOrder {
       deliveredAt: _date(json['deliveredAt']),
       cancelledAt: _date(json['cancelledAt']),
       tracking: OrderTrackingInfo.fromJson(json['tracking']),
+      hold: base.hold,
+      trust: base.trust,
+      advancePaid: base.advancePaid,
+      shipment: SellerShipment.fromJson(json['shipment']),
     );
   }
 
   /// What the rider collects: the server's COD amount, else the order amount.
-  double get cashDue => (codAmount ?? 0) > 0 ? codAmount! : amount;
+  /// Any online advance is already paid, so it is not collected at the door.
+  double get cashDue {
+    final total = (codAmount ?? 0) > 0 ? codAmount! : amount;
+    final left = total - (advancePaid ?? 0);
+    return left > 0 ? left : 0;
+  }
+
+  /// A courier can be booked: a parcel still to go out, not held, not booked.
+  bool get canBookCourier =>
+      isPhysical &&
+      !isPlatformFulfilled &&
+      hold == null &&
+      tracking == null &&
+      shipment == null &&
+      (status == OrderStatus.pending || status == OrderStatus.processing);
 
   /// Amount text for this order: in the order's own currency when the server
   /// sent one, else the store's.
@@ -434,6 +472,9 @@ class SellerOrder {
       // USD store); amounts are in it, never in the store's currency.
       currency: _str(json['currency']),
       createdAt: _date(json['date']),
+      hold: SellerOrderHold.fromJson(json['hold']),
+      trust: SellerOrderTrust.fromJson(json['trust']),
+      advancePaid: (json['advancePaid'] as num?)?.toDouble(),
     );
   }
 

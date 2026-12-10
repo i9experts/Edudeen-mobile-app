@@ -262,6 +262,16 @@ class ApiConstants {
 
   // ============ Refund Request Endpoints (item-level, supersedes return-request) ============
   static const String myRefundRequests = '$apiPrefix/refund-request/mine';
+
+  // ============ Couriers / PostEx (seller) ============
+  static const String couriers = '$apiPrefix/couriers';
+  static const String courierShipments = '$apiPrefix/couriers/shipments';
+  static const String postexDropOff = '$apiPrefix/couriers/postex/drop-off';
+  static const String postexAirwayBill = '$apiPrefix/couriers/postex/airway-bill';
+  static const String postexAdvice = '$apiPrefix/couriers/postex/advice';
+
+  // ============ Seller cash-on-delivery rules ============
+  static String storeCodRules(String storeId) => '$apiPrefix/store/$storeId/cod-rules';
   static const String createRefundRequest = "$apiPrefix/refund-request";
   static String refundRequestsForOrder(String orderId) =>
       "$apiPrefix/refund-request/order/$orderId";

@@ -34,6 +34,89 @@ class OrderTrackingInfo {
   Uri? get safeLink => safeHttpUri(trackingUrl);
 }
 
+String? _text(dynamic v) {
+  if (v == null || v is Map || v is List) return null;
+  final t = '$v'.trim();
+  return t.isEmpty ? null : t;
+}
+
+/// The Edudeen team put the order on hold: `{since, note}`.
+class SellerOrderHold {
+  final String? note;
+  const SellerOrderHold({this.note});
+
+  static SellerOrderHold? fromJson(dynamic raw) => raw is Map ? SellerOrderHold(note: _text(raw['note'])) : null;
+}
+
+/// Buyer-risk check: `{level, score, label, reasons[], phoneVerified}`.
+class SellerOrderTrust {
+  final String level;
+  final String label;
+  final List<String> reasons;
+  final bool phoneVerified;
+
+  const SellerOrderTrust({required this.level, required this.label, this.reasons = const [], this.phoneVerified = false});
+
+  bool get isLow => level == 'low';
+
+  static SellerOrderTrust? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final level = _text(raw['level']);
+    if (level == null) return null;
+    return SellerOrderTrust(
+      level: level,
+      label: _text(raw['label']) ?? level,
+      reasons: [for (final r in (raw['reasons'] is List ? raw['reasons'] as List : const [])) if (_text(r) != null) _text(r)!],
+      phoneVerified: raw['phoneVerified'] == true,
+    );
+  }
+}
+
+/// A courier booking made through Edudeen (`sellerOrders[].shipment`).
+class SellerShipment {
+  final String courier;
+  final String trackingNumber;
+  final String? lastStatus;
+  final String? attemptReason;
+  final String? advice;
+  final String? adviceRemarks;
+  final bool cancelled;
+
+  const SellerShipment({
+    required this.courier,
+    required this.trackingNumber,
+    this.lastStatus,
+    this.attemptReason,
+    this.advice,
+    this.adviceRemarks,
+    this.cancelled = false,
+  });
+
+  bool get isPostex => courier == 'postex';
+
+  /// PostEx reported a failed attempt and nobody has answered it yet.
+  bool get needsAdvice => !cancelled && advice == null && (lastStatus ?? '').toLowerCase().contains('attempt');
+
+  bool get waitingForDropOff => !cancelled && RegExp(r'^(un)?booked$', caseSensitive: false).hasMatch(lastStatus ?? 'booked');
+
+  static SellerShipment? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final courier = _text(raw['courier']);
+    final number = _text(raw['trackingNumber']);
+    if (courier == null || number == null) return null;
+    final attempt = raw['attempt'] is Map ? raw['attempt'] as Map : const {};
+    return SellerShipment(
+      courier: courier,
+      trackingNumber: number,
+      lastStatus: _text(raw['lastStatus']),
+      attemptReason: _text(attempt['reason']),
+      advice: _text(attempt['advice']),
+      adviceRemarks: _text(attempt['remarks']),
+      cancelled: raw['cancelledAt'] != null,
+    );
+  }
+}
+
 /// Parses [raw] and returns it only for http / https with a host (never
 /// javascript:, file:, intent: ...).
 Uri? safeHttpUri(String? raw) {
