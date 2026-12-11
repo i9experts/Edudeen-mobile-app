@@ -65,10 +65,25 @@ class SellerOrderDetailView extends StatelessWidget {
                     _Row('Email', order.customerEmail),
                   ],
                 ),
+                if (order.pickupPoint != null) ...[
+                  gap,
+                  _InfoCard(
+                    title: 'Pickup point',
+                    icon: Icons.store_mall_directory_outlined,
+                    rows: [
+                      _Row('Send to', order.pickupPoint!.name),
+                      if (order.pickupPoint!.address.isNotEmpty) _Row('Address', '${order.pickupPoint!.address}, ${order.pickupPoint!.city}'),
+                      if (order.pickupPoint!.courier != null) _Row('Courier', order.pickupPoint!.courierLabel),
+                      if (order.pickupPoint!.phone.isNotEmpty) _Row('Point phone', order.pickupPoint!.phone),
+                      if (order.pickupPoint!.hours.isNotEmpty) _Row('Hours', order.pickupPoint!.hours),
+                      _Row('Note', 'The buyer collects this order. Write their name and phone on the parcel.'),
+                    ],
+                  ),
+                ],
                 if (order.shippingAddress != null) ...[
                   gap,
                   _InfoCard(
-                    title: 'Shipping Address',
+                    title: order.pickupPoint == null ? 'Shipping Address' : 'Parcel label',
                     icon: Icons.location_on_outlined,
                     rows: [
                       _Row('Recipient', order.shippingAddress!.recipientName),

@@ -1,3 +1,5 @@
+import 'package:book_store_app/app/data/models/rating/review_model.dart';
+
 /// One row of GET /api/rating/store/:storeId/reviews (public).
 class StoreReview {
   const StoreReview({
@@ -9,6 +11,8 @@ class StoreReview {
     this.sellerReply,
     this.productTitle,
     this.createdAt,
+    this.media = const [],
+    this.video,
   });
 
   final int rating;
@@ -19,6 +23,8 @@ class StoreReview {
   final String? sellerReply;
   final String? productTitle;
   final DateTime? createdAt;
+  final List<String> media;
+  final ReviewVideo? video;
 
   factory StoreReview.fromJson(Map<String, dynamic> j) {
     final product = j['product'];
@@ -33,6 +39,8 @@ class StoreReview {
       sellerReply: reply is Map ? nonEmpty(reply['text']) : null,
       productTitle: product is Map ? nonEmpty(product['title']) : null,
       createdAt: DateTime.tryParse('${j['createdAt'] ?? ''}'),
+      media: (j['media'] as List?)?.map((e) => '$e').toList() ?? const [],
+      video: ReviewVideo.fromJson(j['video']),
     );
   }
 }

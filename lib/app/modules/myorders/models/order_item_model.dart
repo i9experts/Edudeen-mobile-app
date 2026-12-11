@@ -102,6 +102,23 @@ class OrderTracking {
   }
 }
 
+class DeliveryIssue {
+  const DeliveryIssue({required this.kind, this.reason, this.rescheduledFor, this.at});
+
+  /// failed_attempt | rescheduled | returned_to_sender
+  final String kind;
+  final String? reason;
+  final DateTime? rescheduledFor;
+  final DateTime? at;
+
+  factory DeliveryIssue.fromJson(Map raw) => DeliveryIssue(
+        kind: '${raw['kind'] ?? ''}',
+        reason: raw['reason']?.toString(),
+        rescheduledFor: DateTime.tryParse('${raw['rescheduledFor'] ?? ''}'),
+        at: DateTime.tryParse('${raw['at'] ?? ''}'),
+      );
+}
+
 class OrderStore {
   final String storeId;
   // The SellerOrder subdocument's own _id — distinct from storeId (the
@@ -125,6 +142,10 @@ class OrderStore {
   final OrderTracking? tracking;
   final DateTime? shippedAt;
   final DateTime? deliveredAt;
+  final DateTime? cancelledAt;
+
+  /// Failed attempts, reschedules and returns reported by the courier/seller.
+  final List<DeliveryIssue> deliveryIssues;
 
   const OrderStore({
     required this.storeId,
@@ -141,6 +162,8 @@ class OrderStore {
     this.tracking,
     this.shippedAt,
     this.deliveredAt,
+    this.cancelledAt,
+    this.deliveryIssues = const [],
     this.rawTrackingEvents = const [],
   });
 
@@ -174,6 +197,8 @@ class OrderStore {
       deliveredAt: json['deliveredAt'] != null
           ? DateTime.tryParse(json['deliveredAt'] as String)
           : null,
+      cancelledAt: DateTime.tryParse('${json['cancelledAt'] ?? ''}'),
+      deliveryIssues: (json['deliveryIssues'] as List? ?? []).whereType<Map>().map(DeliveryIssue.fromJson).toList(),
       rawTrackingEvents: json['trackingEvents'] is List ? json['trackingEvents'] as List : const [],
     );
   }

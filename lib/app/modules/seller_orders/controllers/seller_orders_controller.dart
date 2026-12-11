@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/data/repositories/pickup_points_repository.dart';
 import 'package:book_store_app/app/data/repositories/seller_orders_repository.dart';
 import 'package:book_store_app/app/modules/seller/utils/store_currency.dart';
 import 'package:book_store_app/app/modules/seller_orders/models/seller_order_extras.dart';
@@ -242,6 +243,10 @@ class SellerOrder {
   /// Courier booking made through Edudeen (detail call only).
   final SellerShipment? shipment;
 
+  /// Set when the buyer collects this order from a pickup point (list rows
+  /// carry only its name and city).
+  final PickupPoint? pickupPoint;
+
   const SellerOrder({
     required this.id,
     required this.orderNumber,
@@ -273,6 +278,7 @@ class SellerOrder {
     this.trust,
     this.advancePaid,
     this.shipment,
+    this.pickupPoint,
   });
 
   /// Only while the package still has to go out.
@@ -353,6 +359,7 @@ class SellerOrder {
         trust: trust,
         advancePaid: advancePaid,
         shipment: shipment,
+        pickupPoint: pickupPoint,
       );
 
   /// Builds the order from the single-order detail answer
@@ -399,6 +406,7 @@ class SellerOrder {
       trust: base.trust,
       advancePaid: base.advancePaid,
       shipment: SellerShipment.fromJson(json['shipment']),
+      pickupPoint: base.pickupPoint ?? previous.pickupPoint,
     );
   }
 
@@ -475,6 +483,7 @@ class SellerOrder {
       hold: SellerOrderHold.fromJson(json['hold']),
       trust: SellerOrderTrust.fromJson(json['trust']),
       advancePaid: (json['advancePaid'] as num?)?.toDouble(),
+      pickupPoint: json['deliveryType'] == 'pickup' ? PickupPoint.fromJson(json['pickupPoint']) : null,
     );
   }
 

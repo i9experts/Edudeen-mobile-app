@@ -15,6 +15,10 @@ class CreateCheckoutResponse {
   /// Cash-on-delivery facts for physical carts (null for digital-only).
   final CodInfo? cod;
 
+  /// The body this checkout was created with, kept so the buyer can switch
+  /// between home delivery and a pickup point (set by the repository).
+  Map<String, dynamic>? request;
+
   CreateCheckoutResponse({
     this.cod,
     required this.checkout,
@@ -112,6 +116,9 @@ class CheckoutSession {
   final String? shippingZoneId;
   final String currency;
 
+  /// 'pickup' when the buyer collects the order; null = home delivery.
+  final String? deliveryType;
+
   /// Rates the server froze on this checkout (units per 1 USD).
   final List<FxRate> fxSnapshots;
   final List<ApiCheckoutItem> items;
@@ -127,6 +134,7 @@ class CheckoutSession {
     required this.userId,
     this.addressId,
     this.shippingZoneId,
+    this.deliveryType,
     required this.currency,
     this.fxSnapshots = const [],
     required this.items,
@@ -144,6 +152,7 @@ class CheckoutSession {
       userId: json['userId'] as String,
       addressId: json['addressId'] as String?,
       shippingZoneId: json['shippingZoneId'] as String?,
+      deliveryType: json['deliveryType'] as String?,
       // Matches the backend's own resolveCheckoutCurrency fallback (PKR,
       // since EduDeen is Pakistan-origin) — should never actually be hit
       // since the backend always sets Checkout.currency, but keeps this

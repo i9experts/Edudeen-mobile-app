@@ -92,6 +92,7 @@ class RatingRepository {
     bool? isAnonymous,
     String? usedFor,
     List<String> media = const [],
+    ReviewVideo? video,
   }) async {
     try {
       final response = await _client.post(
@@ -105,6 +106,7 @@ class RatingRepository {
           if (isAnonymous != null) 'isAnonymous': isAnonymous,
           if (usedFor != null) 'usedFor': usedFor,
           if (media.isNotEmpty) 'media': media,
+          if (video != null) 'video': video.toJson(),
         },
       );
       if (response.data['success'] == true) return const ReviewResult.ok();

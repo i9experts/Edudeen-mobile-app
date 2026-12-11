@@ -28,27 +28,39 @@ class CheckoutRepository {
     String? addressId,
     String? shippingZoneId,
     Map<String, Object>? buyNow,
-  }) async {
+  }) => _create({
+        if (items != null && items.isNotEmpty) 'items': items,
+        if (attributedBannerId != null) 'attributedBannerId': attributedBannerId,
+        if (attributedStoreBannerId != null) 'attributedStoreBannerId': attributedStoreBannerId,
+        if (currencyPreference != null) 'currencyPreference': currencyPreference,
+        if (addressId != null) 'addressId': addressId,
+        if (shippingZoneId != null) 'shippingZoneId': shippingZoneId,
+        // Buy Now (B8): one product-page line; the cart is not touched.
+        if (buyNow != null) 'buyNow': buyNow,
+      });
+
+  /// A new checkout for the same lines with another way of receiving them:
+  /// [pickupPointId] collects from a point (the server ignores the zone then);
+  /// without it the order goes home using [shippingZoneId].
+  Future<({bool success, CreateCheckoutResponse? data, bool addressRequired, String? message})> recreateCheckout(
+    Map<String, dynamic> request, {
+    String? pickupPointId,
+    String? shippingZoneId,
+  }) => _create({
+        // The previous choice must not leak into the new checkout.
+        ...{...request}..remove('pickupPointId'),
+        if (pickupPointId != null) 'pickupPointId': pickupPointId,
+        if (shippingZoneId != null) 'shippingZoneId': shippingZoneId,
+      });
+
+  Future<({bool success, CreateCheckoutResponse? data, bool addressRequired, String? message})> _create(Map<String, dynamic> body) async {
     try {
-      final response = await _client.post(
-        ApiConstants.createCheckout,
-        data: {
-          if (items != null && items.isNotEmpty) 'items': items,
-          if (attributedBannerId != null) 'attributedBannerId': attributedBannerId,
-          if (attributedStoreBannerId != null) 'attributedStoreBannerId': attributedStoreBannerId,
-          if (currencyPreference != null) 'currencyPreference': currencyPreference,
-          if (addressId != null) 'addressId': addressId,
-          if (shippingZoneId != null) 'shippingZoneId': shippingZoneId,
-          // Buy Now (B8): one product-page line; the cart is not touched.
-          if (buyNow != null) 'buyNow': buyNow,
-        },
-        requiresAuth: true,
-      );
+      final response = await _client.post(ApiConstants.createCheckout, data: body, requiresAuth: true);
 
       if (response.data['success'] == true) {
         return (
           success: true,
-          data: CreateCheckoutResponse.fromJson(response.data['data'] as Map<String, dynamic>),
+          data: CreateCheckoutResponse.fromJson(response.data['data'] as Map<String, dynamic>)..request = body,
           addressRequired: false,
           message: null,
         );
@@ -191,6 +203,30 @@ class CheckoutRepository {
     } catch (e) {
       ToastUtil.showToast('Failed to place order');
       return (success: false, orderIds: <String>[], otpRequired: false, phoneMasked: null);
+    }
+  }
+
+  /// POST /api/payment/wallet - pays the whole order from wallet credit; only
+  /// when the server offers 'wallet'. The balance is re-checked there.
+  Future<({bool success, List<String> orderIds})> placeWalletOrder(String checkoutId, String currency) async {
+    try {
+      final response = await _client.post(
+        ApiConstants.walletPayment,
+        data: {'checkoutId': checkoutId, 'currency': currency},
+        requiresAuth: true,
+        headers: {'Idempotency-Key': 'wallet:$checkoutId'},
+      );
+      if (response.data['success'] == true) {
+        return (success: true, orderIds: _extractOrderIds(response.data['data']));
+      }
+      ToastUtil.showToast(ApiError.msg(response.data['message']) ?? 'Failed to place order');
+      return (success: false, orderIds: <String>[]);
+    } on DioException catch (e) {
+      DioExceptionHandler.handleDioException(e);
+      return (success: false, orderIds: <String>[]);
+    } catch (e) {
+      ToastUtil.showToast('Failed to place order');
+      return (success: false, orderIds: <String>[]);
     }
   }
 

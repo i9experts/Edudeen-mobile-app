@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/data/repositories/pickup_points_repository.dart';
 import 'package:book_store_app/utils/app_format.dart';
 import 'package:get/get.dart';
 import 'package:book_store_app/app/modules/myorders/models/order_item_model.dart';
@@ -22,6 +23,9 @@ class OrderModel {
   final DateTime createdAt;
   final DateTime? paidAt;
 
+  /// Set when the buyer collects the order instead of home delivery.
+  final PickupPoint? pickupPoint;
+
   const OrderModel({
     required this.orderId,
     required this.orderNumber,
@@ -38,6 +42,7 @@ class OrderModel {
     required this.stores,
     required this.createdAt,
     this.paidAt,
+    this.pickupPoint,
   });
 
   factory OrderModel.fromJson(Map<String, dynamic> json) {
@@ -65,6 +70,7 @@ class OrderModel {
         paidAt: json['paidAt'] != null
             ? DateTime.tryParse(json['paidAt'] as String)
             : null,
+        pickupPoint: json['deliveryType'] == 'pickup' ? PickupPoint.fromJson(json['pickupPoint']) : null,
       );
     } catch (e) {
       debugPrint('❌ OrderModel.fromJson error: $e');

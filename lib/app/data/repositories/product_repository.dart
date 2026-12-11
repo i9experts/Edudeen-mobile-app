@@ -77,6 +77,22 @@ class ProductRepository {
     return const [];
   }
 
+  /// "Recommended for you": signed-in buyers from their account, guests from
+  /// the products viewed on this device. Empty on failure (rail hidden).
+  Future<({List<ProductModel> products, String? reason})> getRecommended({int limit = 12}) async {
+    try {
+      final url = ApiConstants.recommended(limit: limit);
+      final response = await AppPreferences.isLoggedIn()
+          ? await _baseClient.get(url, requiresAuth: true)
+          : await _baseClient.post(url, requiresAuth: false, data: {'viewedIds': await AppPreferences.getRecentlyViewedProductIds() ?? <String>[]});
+      if (response.data['success'] == true) {
+        final data = Map<String, dynamic>.from(response.data['data'] as Map);
+        return (products: ProductListResponse.fromJson(data).products, reason: data['reason']?.toString());
+      }
+    } catch (_) {}
+    return (products: const <ProductModel>[], reason: null);
+  }
+
   /// Get all products with filters
   Future<ProductListResponse?> getProducts({
     String? search,

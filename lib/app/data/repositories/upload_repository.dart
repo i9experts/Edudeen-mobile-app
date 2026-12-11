@@ -103,6 +103,55 @@ class UploadRepository {
   // Backwards-compatible alias used by existing callers (profile, store logo…)
   Future<String?> uploadImage(File file) => uploadFile(file);
 
+  // ── POST /api/upload/review-video ─────────────────────────────────────────
+
+  static const int maxReviewVideoBytes = 25 * 1024 * 1024;
+  static const _videoTypes = {'mp4': 'video/mp4', 'mov': 'video/quicktime', 'webm': 'video/webm'};
+
+  Future<File?> pickVideo() async {
+    try {
+      final picked = await _picker.pickVideo(source: ImageSource.gallery, maxDuration: const Duration(seconds: 60));
+      return picked == null ? null : File(picked.path);
+    } catch (e) {
+      debugPrint('❌ pickVideo error: $e');
+      return null;
+    }
+  }
+
+  /// A review video: `{url, posterUrl}`, or null (the reason is shown).
+  Future<({String url, String? posterUrl})?> uploadReviewVideo(File file) async {
+    final name = file.path.split('/').last;
+    final mime = _videoTypes[name.split('.').last.toLowerCase()];
+    if (mime == null) {
+      ToastUtil.showToast('Please choose an MP4, MOV or WebM video');
+      return null;
+    }
+    if (await file.length() > maxReviewVideoBytes) {
+      ToastUtil.showToast('Video is too large. Please use a video under 25 MB');
+      return null;
+    }
+    try {
+      final response = await _client.post(
+        ApiConstants.uploadReviewVideo,
+        data: FormData.fromMap({'file': await MultipartFile.fromFile(file.path, filename: name, contentType: DioMediaType.parse(mime))}),
+        requiresAuth: true,
+      );
+      if (response.data['success'] == true) {
+        final data = response.data['data'];
+        return (url: '${data['url']}', posterUrl: data['posterUrl']?.toString());
+      }
+      ToastUtil.showToast(ApiError.fromBody(response.data) ?? 'Upload failed. Please try again.');
+      return null;
+    } on DioException catch (e) {
+      DioExceptionHandler.handleDioException(e);
+      return null;
+    } catch (e) {
+      debugPrint('❌ uploadReviewVideo error: $e');
+      ToastUtil.showToast('Upload failed. Please try again.');
+      return null;
+    }
+  }
+
   // ── POST /api/upload/private-file ─────────────────────────────────────────
   //
   // Uploads a digital product file privately (no public URL).

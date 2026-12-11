@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/modules/home/widgets/recommended_rail.dart';
 import 'package:book_store_app/config/resources/app_icons.dart';
 import 'package:book_store_app/app/components/announcement_banner.dart';
 import 'package:book_store_app/app/components/custom_refresh_wrapper.dart';
@@ -180,6 +181,9 @@ class HomeView extends BaseView<HomeController> {
 
                       // ── Bestsellers (hidden when the server has none) ────
                       const BestsellersRail(),
+
+                      // ── Recommended for you (hidden when empty) ──────────
+                      const RecommendedRail(),
 
                       // SizedBox(height: BaseSpacing.sm),
 

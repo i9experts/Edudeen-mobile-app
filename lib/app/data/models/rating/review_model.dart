@@ -51,6 +51,9 @@ class ReviewModel {
   final List<ReviewComment> comments;
   final List<String> media;
 
+  /// The review's one video, when it has one.
+  final ReviewVideo? video;
+
   /// "Used for" answer: home | classroom | school (my-reviews sends it since
   /// backend fix #7), else null.
   final String? usedFor;
@@ -70,6 +73,7 @@ class ReviewModel {
     this.rating,
     this.comments = const [],
     this.media = const [],
+    this.video,
     this.usedFor,
     this.isVerifiedPurchase = false,
     this.sellerReply,
@@ -90,6 +94,7 @@ class ReviewModel {
         rating: rating,
         comments: comments,
         media: media,
+        video: video,
         usedFor: usedFor,
         isVerifiedPurchase: isVerifiedPurchase,
         sellerReply: sellerReply,
@@ -113,6 +118,7 @@ class ReviewModel {
             const [],
         // `photos` (my-reviews, backend fix #7) is the same list as `media`.
         media: ((json['media'] ?? json['photos']) as List?)?.map((e) => '$e').toList() ?? const [],
+        video: ReviewVideo.fromJson(json['video']),
         usedFor: json['usedFor']?.toString(),
         isVerifiedPurchase: json['isVerifiedPurchase'] as bool? ?? false,
         sellerReply: json['sellerReply'] != null ? SellerReply.fromJson(json['sellerReply'] as Map<String, dynamic>) : null,
@@ -121,6 +127,19 @@ class ReviewModel {
         helpfulByMe: json['helpfulByMe'] as bool? ?? false,
         createdAt: json['createdAt'] != null ? DateTime.tryParse(json['createdAt'].toString()) : null,
       );
+}
+
+class ReviewVideo {
+  const ReviewVideo({required this.url, this.posterUrl});
+  final String url;
+  final String? posterUrl;
+
+  static ReviewVideo? fromJson(dynamic raw) {
+    if (raw is! Map || raw['url'] == null || '${raw['url']}'.isEmpty) return null;
+    return ReviewVideo(url: '${raw['url']}', posterUrl: raw['posterUrl']?.toString());
+  }
+
+  Map<String, String> toJson() => {'url': url, if (posterUrl != null) 'posterUrl': posterUrl!};
 }
 
 class ReviewStats {

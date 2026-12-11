@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:book_store_app/app/data/models/rating/review_model.dart';
 import 'package:book_store_app/app/data/repositories/rating_repository.dart';
 import 'package:book_store_app/app/data/repositories/upload_repository.dart';
 import 'package:book_store_app/app/modules/myorders/models/order_item_model.dart';
@@ -30,6 +31,19 @@ class ReviewsController extends GetxController {
     url == null ? ToastUtil.showToast('Photo upload failed. Please retry.'.tr) : photos.add(url);
   }
 
+  final Rxn<ReviewVideo> video = Rxn<ReviewVideo>();
+  final RxBool uploadingVideo = false.obs;
+
+  Future<void> pickVideo() async {
+    if (uploadingVideo.value) return;
+    final file = await _uploads.pickVideo();
+    if (file == null) return;
+    uploadingVideo.value = true;
+    final uploaded = await _uploads.uploadReviewVideo(file);
+    uploadingVideo.value = false;
+    if (uploaded != null) video.value = ReviewVideo(url: uploaded.url, posterUrl: uploaded.posterUrl);
+  }
+
   String orderId = '';
   OrderItem? item;
 
@@ -37,7 +51,7 @@ class ReviewsController extends GetxController {
   final TextEditingController commentController = TextEditingController();
   final RxBool isSubmitting = false.obs;
 
-  bool get canSubmit => item != null && rating.value > 0 && !isSubmitting.value && !uploading.value;
+  bool get canSubmit => item != null && rating.value > 0 && !isSubmitting.value && !uploading.value && !uploadingVideo.value;
 
   @override
   void onInit() {
@@ -68,6 +82,7 @@ class ReviewsController extends GetxController {
       comment: comment.isEmpty ? null : comment,
       usedFor: usedFor.value,
       media: photos.toList(),
+      video: video.value,
     );
     isSubmitting.value = false;
 

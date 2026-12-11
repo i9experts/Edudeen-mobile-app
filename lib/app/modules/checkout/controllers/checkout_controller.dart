@@ -10,6 +10,8 @@ import 'package:book_store_app/config/app_config.dart';
 import 'package:book_store_app/app/components/custom_bottom_sheet.dart';
 import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/data/repositories/checkout_repository.dart';
+import 'package:book_store_app/app/modules/checkout/widgets/pickup_point_widgets.dart';
+import 'package:book_store_app/app/data/repositories/pickup_points_repository.dart';
 import 'package:book_store_app/app/data/repositories/delivery_offer_repository.dart';
 import 'package:book_store_app/app/data/repositories/trust_repository.dart';
 import 'package:book_store_app/app/modules/trust/widgets/cod_otp_sheet.dart';
@@ -37,7 +39,10 @@ class CheckoutController extends GetxController {
     CreateCheckoutResponse? initialCheckoutResponse,
     DeliveryOfferRepository? deliveryOfferRepository,
     TrustRepository? trustRepository,
-  }) : // No offer lookup when a test supplies its own checkout repository.
+    PickupPointsRepository? pickupRepository,
+  }) : // Same for pickup points.
+       pickupRepository = pickupRepository ?? (checkoutRepository == null ? PickupPointsRepository() : null),
+       // No offer lookup when a test supplies its own checkout repository.
        _offerRepository = deliveryOfferRepository ?? (checkoutRepository == null ? DeliveryOfferRepository() : null),
        _trustRepository = trustRepository ?? TrustRepository(),
        _shippingRepository = shippingRepository ?? ShippingRepository(),
@@ -53,6 +58,108 @@ class CheckoutController extends GetxController {
   final CheckoutRepository _checkoutRepository;
   final DeliveryOfferRepository? _offerRepository;
   final TrustRepository _trustRepository;
+
+  // ── Pickup points ────────────────────────────────────────────────────────
+  final PickupPointsRepository? pickupRepository;
+
+  /// Cities with a pickup point; empty = the choice is not offered.
+  final RxList<String> pickupCities = <String>[].obs;
+
+  /// The chosen point; null = home delivery.
+  final Rxn<PickupPoint> pickupPoint = Rxn<PickupPoint>();
+  final RxBool wantsPickup = false.obs;
+  Map<String, dynamic>? _request;
+
+  bool get canOfferPickup => !isAllDigital && _request != null && pickupCities.isNotEmpty;
+
+  Future<void> loadPickupCities() async {
+    final repo = pickupRepository;
+    if (repo == null || isAllDigital) return;
+    pickupCities.assignAll(await repo.fetchCities());
+  }
+
+  /// "Home delivery" / "Pickup point". Picking the second only shows the
+  /// chooser; the checkout changes once a point is picked.
+  Future<void> setWantsPickup(bool value) async {
+    wantsPickup.value = value;
+    if (!value && pickupPoint.value != null) await _switchDelivery(null);
+  }
+
+  Future<void> choosePickupPoint() async {
+    final repo = pickupRepository;
+    if (repo == null || pickupCities.isEmpty) return;
+    final point = await PickupPointPicker.open(
+      cities: pickupCities.toList(),
+      repository: repo,
+      initialCity: pickupPoint.value?.city ?? addressController.defaultAddress.value?.city,
+      selectedId: pickupPoint.value?.id,
+    );
+    if (point != null && point.id != pickupPoint.value?.id) await _switchDelivery(point);
+  }
+
+  /// The server prices a pickup order when the checkout is created, so
+  /// switching makes a new checkout from the same request.
+  Future<void> _switchDelivery(PickupPoint? point) async {
+    final request = _request;
+    if (request == null) return;
+    isLoading.value = true;
+    final coupon = appliedCouponCode.value;
+    try {
+      final result = await _checkoutRepository.recreateCheckout(
+        request,
+        pickupPointId: point?.id,
+        shippingZoneId: point == null ? selectedShipping.value?.id : null,
+      );
+      final data = result.data;
+      if (!result.success || data == null) {
+        wantsPickup.value = pickupPoint.value != null;
+        ToastUtil.showToast(result.message ?? 'Failed to update shipping', error: true);
+        return;
+      }
+      _apply(data);
+      pickupPoint.value = point;
+      deliveryOffer.value = null;
+      // A coupon belongs to the old checkout; apply it to the new one.
+      appliedCouponCode.value = '';
+      couponDiscountUSD.value = 0;
+      if (coupon.isNotEmpty) {
+        final again = await _checkoutRepository.applyCoupon(checkoutId: _checkoutId, code: coupon);
+        if (again.success && again.result != null) {
+          appliedCouponCode.value = again.result!.couponCode;
+          couponDiscountUSD.value = again.result!.couponDiscountUSD;
+          shippingCost.value = again.result!.shippingFee;
+        }
+      }
+      await loadDeliveryOffer();
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  // ── Wallet ───────────────────────────────────────────────────────────────
+  /// Listed by the server only when the balance covers the whole total.
+  bool get canPayWallet => !canPayFree && _allowedPaymentMethods.contains('wallet');
+
+  Future<void> placeWalletOrder() async {
+    if (!validateAddressSelected() || isPlacingOrder.value) return;
+    final confirmed = await LuxeDialog.show(
+      icon: Icons.account_balance_wallet_outlined,
+      title: 'Pay with Wallet',
+      content: Text(
+        '@amount will be taken from your wallet.'.trParams({'amount': Money.format(total, currency.value)}),
+        style: TextStyle(fontSize: 14, height: 1.4, color: Get.theme.colorScheme.onSurfaceVariant),
+      ),
+      confirmLabel: 'Place Order',
+    );
+    if (confirmed != true) return;
+    isPlacingOrder.value = true;
+    try {
+      final result = await _checkoutRepository.placeWalletOrder(_checkoutId, currency.value);
+      if (result.success) onPaymentSuccess(orderIds: result.orderIds);
+    } finally {
+      isPlacingOrder.value = false;
+    }
+  }
 
   /// Free delivery offer for this checkout (null = none to show).
   final Rxn<DeliveryOffer> deliveryOffer = Rxn<DeliveryOffer>();
@@ -161,7 +268,7 @@ class CheckoutController extends GetxController {
   /// True when none of the payment actions can be offered (e.g. a PKR
   /// checkout whose only server method is an online one the app doesn't
   /// support yet) - the view says so.
-  bool get noPaymentMethod => !canPayFree && !canPayCOD && !canPayManualBankTransfer && onlineMethodCount == 0;
+  bool get noPaymentMethod => !canPayFree && !canPayWallet && !canPayCOD && !canPayManualBankTransfer && onlineMethodCount == 0;
 
   /// Server total is 0: the only action is "Place free order".
   bool get canPayFree => _allowedPaymentMethods.contains('free');
@@ -206,7 +313,7 @@ class CheckoutController extends GetxController {
   }
 
   /// How many payment buttons the bottom bar shows (it stacks them from 3).
-  int get paymentButtonCount => [canPayFree, canPayCOD, canPayManualBankTransfer].where((e) => e).length + onlineMethodCount;
+  int get paymentButtonCount => [canPayFree, canPayWallet, canPayCOD, canPayManualBankTransfer].where((e) => e).length + onlineMethodCount;
 
   /// The Pakistan "pay into the platform's own bank account, upload proof"
   /// method — not a COD substitute, so it's independent of the COD getter
@@ -225,19 +332,31 @@ class CheckoutController extends GetxController {
     _loadInitialData();
   }
 
+  void _apply(CreateCheckoutResponse response) {
+    _checkoutId = response.checkout.id;
+    _checkoutZoneId = response.checkout.shippingZoneId ?? _checkoutZoneId;
+    _request = response.request;
+    currency.value = response.checkout.currency;
+    fx = response.checkout.fxSnapshots;
+    orderItems.assignAll(
+      response.checkout.items.map((e) => e.toCheckoutItem()).toList(),
+    );
+    shippingCost.value = response.checkout.shippingFee;
+    _allowedPaymentMethods.assignAll(response.allowedPaymentMethods);
+    subscriberSavings.value = response.summary.subscriberSavingsUSD;
+    digitalSubtotal.value = response.summary.digitalSubtotal;
+    physicalSubtotal.value = response.summary.physicalSubtotal;
+    savingsHints.assignAll(response.subscriptionSavingsHints);
+    codInfo = response.cod;
+  }
+
   Future<void> _loadInitialData() async {
     isLoading.value = true;
 
     final response =
         _initialCheckoutResponse ?? Get.arguments as CreateCheckoutResponse?;
     if (response != null) {
-      _checkoutId = response.checkout.id;
-      _checkoutZoneId = response.checkout.shippingZoneId;
-      currency.value = response.checkout.currency;
-      fx = response.checkout.fxSnapshots;
-      orderItems.assignAll(
-        response.checkout.items.map((e) => e.toCheckoutItem()).toList(),
-      );
+      _apply(response);
       // Safety net (deep link / stale checkout): never show a payable digital order.
       if (orderItems.any((i) => AppFeatures.blocksPurchase(i.productType))) {
         orderItems.clear();
@@ -246,13 +365,6 @@ class CheckoutController extends GetxController {
         Future.microtask(() => Get.back());
         return;
       }
-      shippingCost.value = response.checkout.shippingFee;
-      _allowedPaymentMethods.assignAll(response.allowedPaymentMethods);
-      subscriberSavings.value = response.summary.subscriberSavingsUSD;
-      digitalSubtotal.value = response.summary.digitalSubtotal;
-      physicalSubtotal.value = response.summary.physicalSubtotal;
-      savingsHints.assignAll(response.subscriptionSavingsHints);
-      codInfo = response.cod;
     }
 
     // Digital-only carts never ship — skip the zone fetch entirely so
@@ -260,6 +372,7 @@ class CheckoutController extends GetxController {
     // auto-overridden by the first available physical shipping option.
     if (!isAllDigital) await fetchShippingZones();
     isLoading.value = false;
+    await loadPickupCities();
     await loadDeliveryOffer();
   }
 

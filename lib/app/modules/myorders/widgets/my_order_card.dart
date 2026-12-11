@@ -458,6 +458,8 @@ String _paymentLabel(String type) {
       return 'Free'.tr.toUpperCase();
     case 'cash_on_delivery':
       return 'Cash on delivery'.tr.toUpperCase();
+    case 'wallet':
+      return 'Wallet'.tr.toUpperCase();
     case 'manual_transfer':
     case 'bank_transfer':
       return 'Bank Transfer'.tr.toUpperCase();

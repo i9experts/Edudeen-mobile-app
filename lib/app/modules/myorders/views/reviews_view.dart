@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/components/review_media_strip.dart';
 import 'package:book_store_app/app/components/app_image_picker.dart';
 import 'package:book_store_app/app/components/buyer_states.dart';
 import 'package:book_store_app/app/components/custom_app_bar_two.dart';
@@ -113,6 +114,24 @@ class ReviewsView extends StatelessWidget {
                       ),
                     ),
                 ]),
+                const SizedBox(height: 16),
+                Text('Video (optional, up to 25 MB)'.tr, style: TextStyle(fontWeight: FontWeight.w600, color: cs.onSurface)),
+                const SizedBox(height: 8),
+                if (c.video.value != null)
+                  Row(children: [
+                    ReviewMediaStrip(video: c.video.value),
+                    const SizedBox(width: 10),
+                    TextButton(onPressed: () => c.video.value = null, child: Text('Remove'.tr)),
+                  ])
+                else
+                  LuxeButton(
+                    key: const Key('addReviewVideo'),
+                    label: 'Add a video'.tr,
+                    icon: Icons.videocam_outlined,
+                    style: LuxeButtonStyle.ghost,
+                    loading: c.uploadingVideo.value,
+                    onPressed: c.pickVideo,
+                  ),
                 const SizedBox(height: 22),
                 if (c.rating.value == 0) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('Choose a star rating to submit.'.tr, style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant))),
                 LuxeButton(

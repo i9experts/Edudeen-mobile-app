@@ -7,6 +7,7 @@ import 'package:book_store_app/app/components/skeleton.dart';
 import 'package:book_store_app/app/modules/checkout/utils/checkout_money.dart';
 import 'package:book_store_app/app/modules/checkout/widgets/coupon_code_list_tile.dart';
 import 'package:book_store_app/app/modules/checkout/widgets/delivery_offer_card.dart';
+import 'package:book_store_app/app/modules/checkout/widgets/pickup_point_widgets.dart';
 import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
@@ -73,6 +74,7 @@ class CheckoutView extends StatelessWidget {
                 _voucherSection(size),
                 _orderList(),
                 _subscriptionUpsell(),
+                _receiveSection(),
                 if (!controller.isAllDigital) shippingSection(size),
                 _deliveryOffer(),
                 _summary(),
@@ -92,7 +94,7 @@ class CheckoutView extends StatelessWidget {
     return Obx(() {
       final digital = controller.isAllDigital;
       final addressDone = digital || controller.addressController.defaultAddress.value != null;
-      final shippingDone = digital || controller.selectedShipping.value != null;
+      final shippingDone = digital || controller.pickupPoint.value != null || controller.selectedShipping.value != null;
       final steps = digital ? ['Review'.tr, 'Pay'.tr] : ['Address'.tr, 'Delivery'.tr, 'Pay'.tr];
       final done = <int>{
         if (!digital && addressDone) 0,
@@ -277,10 +279,64 @@ class CheckoutView extends StatelessWidget {
     );
   }
 
+  // ── Home delivery or pickup point ─────────────────────────────────────────
+
+  Widget _receiveSection() {
+    return Obx(() {
+      // Read the observables first so Obx tracks them.
+      final wants = controller.wantsPickup.value;
+      final point = controller.pickupPoint.value;
+      final cities = controller.pickupCities.length;
+      if (cities == 0 || !controller.canOfferPickup) return const SizedBox.shrink();
+      return _section(
+        title: "How do you want it?",
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            LuxeSegmented(
+              items: ['Home delivery'.tr, 'Pickup point'.tr],
+              index: wants ? 1 : 0,
+              onChanged: (i) => controller.setWantsPickup(i == 1),
+            ),
+            if (wants) ...[
+              const SizedBox(height: 10),
+              if (point == null)
+                LuxeButton(
+                  key: const Key('choosePickup'),
+                  label: 'Choose a pickup point'.tr,
+                  icon: Icons.store_mall_directory_outlined,
+                  style: LuxeButtonStyle.ghost,
+                  onPressed: controller.choosePickupPoint,
+                )
+              else ...[
+                LuxeOptionCard(
+                  selected: true,
+                  onTap: controller.choosePickupPoint,
+                  child: PickupPointDetails(point: point),
+                ),
+                Builder(
+                  builder: (context) => Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      'Tap to change. Your name and phone come from the address above; pay online or by bank transfer.'.tr,
+                      style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ],
+        ),
+      );
+    });
+  }
+
   // ── Shipping ──────────────────────────────────────────────────────────────
 
   Widget shippingSection(Size size) {
     return Obx(() {
+      // The point's own fee replaces the delivery zone.
+      if (controller.pickupPoint.value != null) return const SizedBox.shrink();
       final shipping = controller.selectedShipping.value;
       final cs = Theme.of(Get.context!).colorScheme;
 
@@ -589,6 +645,14 @@ class _BottomBar extends StatelessWidget {
                 label: 'Place free order'.tr,
                 loading: isPlacing,
                 onPressed: busy ? null : controller.placeFreeOrder,
+              ),
+            if (controller.canPayWallet)
+              LuxeButton(
+                key: const Key('payWallet'),
+                label: 'Pay with Wallet'.tr,
+                icon: Icons.account_balance_wallet_outlined,
+                loading: isPlacing,
+                onPressed: busy ? null : controller.placeWalletOrder,
               ),
             if (controller.canPayCOD)
               LuxeButton(

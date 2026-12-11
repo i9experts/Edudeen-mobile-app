@@ -236,6 +236,15 @@ class ApiConstants {
   }) => '$apiPrefix/rating/store/$storeId/reviews?page=$page&limit=$limit';
 
   /// Public home shelf: best sellers by units on paid orders.
+  // Buyer wallet, pickup points, recommendations, review video.
+  static const String wallet = '$apiPrefix/wallet';
+  static const String walletTransactions = '$apiPrefix/wallet/transactions';
+  static const String walletPayment = '$apiPrefix/payment/wallet';
+  static const String pickupPoints = '$apiPrefix/pickup-points';
+  static const String pickupPointCities = '$apiPrefix/pickup-points/cities';
+  static String recommended({int limit = 12}) => '$apiPrefix/products/recommended?limit=$limit';
+  static const String uploadReviewVideo = '$apiPrefix/upload/review-video';
+
   static String bestsellers({int limit = 10}) =>
       '$apiPrefix/products/bestsellers?limit=$limit';
 

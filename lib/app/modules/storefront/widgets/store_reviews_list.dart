@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/components/review_media_strip.dart';
 import 'package:book_store_app/app/data/models/storefront/store_review_model.dart';
 import 'package:book_store_app/app/data/repositories/storefront_repository.dart';
 import 'package:book_store_app/core/design/luxe.dart';
@@ -155,6 +156,7 @@ class _ReviewCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(review.comment, style: TextStyle(fontSize: 14, height: 1.5, color: cs.onSurface)),
           ],
+          ReviewMediaStrip(photos: review.media, video: review.video),
           if (review.sellerReply != null) ...[
             const SizedBox(height: 10),
             Container(

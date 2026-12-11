@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/components/review_media_strip.dart';
 import 'package:book_store_app/app/components/buyer_states.dart';
 import 'package:book_store_app/app/components/custom_app_bar_two.dart';
 import 'package:book_store_app/core/design/luxe.dart';
@@ -147,6 +148,7 @@ class _MyReviewsViewState extends State<MyReviewsView> {
                           ),
                       ]),
                     ),
+                  if (r.video != null) ReviewMediaStrip(video: r.video),
                   if (r.sellerReply != null)
                     Container(
                       width: double.infinity,

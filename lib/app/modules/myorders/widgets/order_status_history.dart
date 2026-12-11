@@ -1,3 +1,5 @@
+import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/app/modules/myorders/models/my_order_model.dart';
 import 'package:book_store_app/app/modules/myorders/models/order_item_model.dart';
 import 'package:book_store_app/utils/app_format.dart';
@@ -34,11 +36,24 @@ List<OrderHistoryEntry> buildOrderHistory(OrderModel order) {
           : [if (t.carrier.isNotEmpty) t.carrier, if (t.trackingNumber.isNotEmpty) t.trackingNumber].join(' · ');
       out.add(OrderHistoryEntry('${'Shipped'.tr}$who', at: s.shippedAt, detail: courier));
     }
+    for (final issue in s.deliveryIssues) {
+      final title = switch (issue.kind) {
+        'failed_attempt' => 'Delivery attempt failed'.tr,
+        'rescheduled' => 'Delivery rescheduled'.tr,
+        'returned_to_sender' => 'Returned to sender'.tr,
+        _ => 'Delivery update'.tr,
+      };
+      final detail = [
+        if ((issue.reason ?? '').isNotEmpty) issue.reason!,
+        if (issue.rescheduledFor != null) '${'New date'.tr}: ${AppFormat.date('d MMM', issue.rescheduledFor!.toLocal())}',
+      ].join(' · ');
+      out.add(OrderHistoryEntry('$title$who', at: issue.at, detail: detail.isEmpty ? null : detail));
+    }
     if (s.deliveredAt != null) {
       out.add(OrderHistoryEntry('${'Delivered'.tr}$who', at: s.deliveredAt));
     }
     if (s.status == 'cancelled' && order.orderStatus != 'cancelled') {
-      out.add(OrderHistoryEntry('${'Cancelled'.tr}$who'));
+      out.add(OrderHistoryEntry('${'Cancelled'.tr}$who', at: s.cancelledAt));
     }
   }
   if (order.orderStatus == 'cancelled') out.add(OrderHistoryEntry('Order cancelled'.tr));
@@ -63,14 +78,12 @@ class OrderStatusHistory extends StatelessWidget {
     if (entries.isEmpty) return const SizedBox.shrink();
     final theme = Theme.of(context);
     
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
+    return LuxeSurface(
+      padding: const EdgeInsets.all(16),
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Order history'.tr, style: theme.textTheme.titleSmall),
+            Text('Order history'.tr, style: const TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             for (var i = 0; i < entries.length; i++)
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -78,7 +91,7 @@ class OrderStatusHistory extends StatelessWidget {
                   Icon(Icons.circle,
                       size: 12,
                       color: i == entries.length - 1
-                          ? theme.colorScheme.primary
+                          ? Luxe.gold
                           : theme.colorScheme.outline),
                   if (i < entries.length - 1)
                     Container(width: 2, height: 34, color: theme.colorScheme.outlineVariant),
@@ -99,7 +112,6 @@ class OrderStatusHistory extends StatelessWidget {
               ]),
           ],
         ),
-      ),
     );
   }
 }

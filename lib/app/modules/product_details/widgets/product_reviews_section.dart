@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/components/review_media_strip.dart';
 import 'package:book_store_app/app/components/custom_rating_bar.dart';
 import 'package:book_store_app/app/components/custom_text.dart';
 import 'package:book_store_app/app/data/models/rating/review_model.dart';
@@ -232,6 +233,7 @@ class _ReviewTile extends StatelessWidget {
             const SizedBox(height: 10),
             Text(review.commentText, style: TextStyle(fontSize: 14, height: 1.5, color: cs.onSurface)),
           ],
+          ReviewMediaStrip(photos: review.media, video: review.video),
           const SizedBox(height: 4),
           Row(
             children: [

@@ -80,6 +80,7 @@ abstract class Routes {
   static const referrals = '/account/referrals';
   static const myReturns = '/account/returns';
   static const myReviews = '/account/reviews';
+  static const wallet = '/account/wallet';
   static const shelf = '/shelf';
   static const learningPaths = '/learning-paths';
   static const certificateView = '/certificates';
