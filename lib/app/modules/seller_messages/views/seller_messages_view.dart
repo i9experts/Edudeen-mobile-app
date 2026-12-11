@@ -6,6 +6,7 @@ import 'package:book_store_app/app/modules/seller_messages/controllers/seller_me
 import 'package:book_store_app/app/modules/seller_messages/widgets/conversation_tile.dart';
 import 'package:book_store_app/app/modules/seller_messages/widgets/messages_empty_state.dart';
 import 'package:book_store_app/core/design/luxe_seller.dart';
+import 'package:book_store_app/core/design/luxe_filter.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -85,11 +86,13 @@ class _FilterTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     return Obx(() {
       final key = controller.filter.value == InboxFilter.archived ? 'archived' : (controller.unreadOnly.value ? 'unread' : 'all');
-      return SellerFilterChipRow<String>(
+      return LuxeFilterBar<String>(
+        title: 'Filter messages',
         values: const ['all', 'unread', 'archived'],
         selected: key,
         labelOf: (v) => switch (v) { 'all' => 'All', 'unread' => 'Unread', _ => 'Archived' },
-        padding: const EdgeInsetsDirectional.only(start: 16, end: 16),
+        iconOf: (v) => switch (v) { 'all' => Icons.forum_outlined, 'unread' => Icons.mark_chat_unread_outlined, _ => Icons.archive_outlined },
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
         onSelected: controller.selectQuickFilter,
       );
     });

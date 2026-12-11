@@ -4,9 +4,9 @@ import 'package:book_store_app/app/modules/seller_loyalty/widgets/loyalty_member
 import 'package:book_store_app/app/modules/seller_loyalty/widgets/loyalty_overview_tab.dart';
 import 'package:book_store_app/app/modules/seller_loyalty/widgets/loyalty_program_tab.dart';
 import 'package:book_store_app/app/modules/seller_loyalty/widgets/loyalty_rewards_tab.dart';
-import 'package:book_store_app/core/design/luxe_seller.dart';
 import 'package:book_store_app/app/modules/seller/widgets/plan_locked_card.dart';
 import 'package:book_store_app/app/modules/seller/widgets/screen_states.dart';
+import 'package:book_store_app/core/design/luxe_filter.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -70,10 +70,19 @@ class _TabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Obx(() => SellerFilterChipRow<LoyaltyTab>(
+    return Obx(() => LuxeFilterBar<LoyaltyTab>(
+          title: 'Choose section',
+          buttonLabel: 'Change',
+          buttonIcon: Icons.swap_horiz_rounded,
           values: LoyaltyTab.values,
           selected: controller.tab.value,
           labelOf: (t) => _labels[t]!,
+          iconOf: (t) => switch (t) {
+            LoyaltyTab.overview => Icons.insights_rounded,
+            LoyaltyTab.program => Icons.tune_rounded,
+            LoyaltyTab.members => Icons.people_outline_rounded,
+            LoyaltyTab.rewards => Icons.card_giftcard_rounded,
+          },
           onSelected: controller.changeTab,
         ));
   }

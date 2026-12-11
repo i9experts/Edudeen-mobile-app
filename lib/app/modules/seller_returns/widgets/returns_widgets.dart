@@ -7,6 +7,7 @@ import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:book_store_app/core/design/luxe_seller.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:book_store_app/core/design/luxe_filter.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -141,12 +142,14 @@ class ReturnsFilters extends StatelessWidget {
       final counts = {
         for (final f in ReturnFilter.values) f: controller.countFor(f),
       };
-      return SellerFilterChipRow<ReturnFilter>(
+      return LuxeFilterBar<ReturnFilter>(
+        title: 'Filter returns',
+        noun: 'returns',
         values: ReturnFilter.values,
         selected: selected,
         labelOf: (f) => _labels[f]!,
         countOf: (f) => counts[f],
-        padding: const EdgeInsetsDirectional.only(end: 40),
+        padding: const EdgeInsets.symmetric(vertical: 8),
         onSelected: controller.setFilter,
       );
     });

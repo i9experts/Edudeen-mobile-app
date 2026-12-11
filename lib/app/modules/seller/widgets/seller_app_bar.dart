@@ -84,6 +84,7 @@ class SellerAppBar extends StatelessWidget {
               onTap: () => Get.toNamed(Routes.sellerMessages),
               child: Obx(
                 () => IconBadge(
+                  size: 36,
                   icon: AppIcons.messageIcon,
                   count: messagingBadge.unreadCount.value,
                 ),
@@ -94,6 +95,7 @@ class SellerAppBar extends StatelessWidget {
               onTap: () => Get.toNamed(Routes.notifications),
               child: Obx(
                 () => IconBadge(
+                  size: 36,
                   icon: AppIcons.notificationIcon,
                   count: notificationsBadge.unreadCount.value,
                 ),
@@ -160,7 +162,7 @@ class SellerAppBar extends StatelessWidget {
   }
 }
 
-/// 44x44 tap target for the app bar's icons.
+/// 44x44 tap target around a 36 px face, which leaves 8 px between neighbours.
 class _BarButton extends StatelessWidget {
   const _BarButton({
     required this.label,

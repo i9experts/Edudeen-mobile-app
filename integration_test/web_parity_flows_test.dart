@@ -571,7 +571,11 @@ void main() {
       for (final (tag, number) in [('hold', '-0-1098'), ('buyer-check', 'SEED-003-NEW'), ('postex-booked', 'SEED-004-GIFT'), ('postex-attempt', 'SEED-006-SHIPPED')]) {
         final row = find.textContaining(number);
         if (tag == 'postex-attempt') {
-          await tester.tap(find.textContaining('Shipped ('), warnIfMissed: false);
+          await tester.tap(find.byKey(const Key('filterButton')), warnIfMissed: false);
+          await pumpFor(tester, const Duration(seconds: 1));
+          await tester.tap(find.byKey(const Key('tab_shipped')), warnIfMissed: false);
+          await pumpFor(tester, const Duration(seconds: 1));
+          await tester.tap(find.byKey(const Key('filterApply')), warnIfMissed: false);
           await pumpFor(tester, const Duration(seconds: 2));
         }
         await scrollTo(tester, row);
@@ -591,7 +595,11 @@ void main() {
         Get.back();
         await pumpFor(tester, const Duration(milliseconds: 800));
         if (tag == 'postex-attempt') {
-          await tester.tap(find.textContaining('Needs action'), warnIfMissed: false);
+          await tester.tap(find.byKey(const Key('filterButton')), warnIfMissed: false);
+          await pumpFor(tester, const Duration(seconds: 1));
+          await tester.tap(find.byKey(const Key('tab_needs_action')), warnIfMissed: false);
+          await pumpFor(tester, const Duration(seconds: 1));
+          await tester.tap(find.byKey(const Key('filterApply')), warnIfMissed: false);
           await pumpFor(tester, const Duration(seconds: 1));
         }
       }

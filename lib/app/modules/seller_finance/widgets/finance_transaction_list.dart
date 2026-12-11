@@ -2,8 +2,8 @@ import 'package:book_store_app/app/data/models/finance/finance_transaction_model
 import 'package:book_store_app/app/modules/seller_finance/controllers/seller_finance_controller.dart';
 import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/core/design/luxe_commerce.dart';
-import 'package:book_store_app/core/design/luxe_seller.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
+import 'package:book_store_app/core/design/luxe_filter.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -140,11 +140,12 @@ class _FilterChips extends StatelessWidget {
     return Obx(() {
       final filters = controller.filters.toList();
       final active = controller.activeFilter.value;
-      return SellerFilterChipRow<String>(
+      return LuxeFilterBar<String>(
+        title: 'Filter transactions',
         values: filters,
         selected: active,
         labelOf: (f) => f,
-        padding: const EdgeInsetsDirectional.only(end: 40),
+        padding: const EdgeInsets.symmetric(vertical: 8),
         onSelected: controller.setFilter,
       );
     });

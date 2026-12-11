@@ -9,8 +9,8 @@ import 'package:book_store_app/app/modules/seller_coupons/widgets/campaigns_shim
 import 'package:book_store_app/app/modules/seller_coupons/widgets/coupon_card.dart';
 import 'package:book_store_app/app/modules/seller_coupons/widgets/coupon_form_sheet.dart';
 import 'package:book_store_app/app/modules/seller_coupons/widgets/coupons_shimmer.dart';
-import 'package:book_store_app/core/design/luxe_seller.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
+import 'package:book_store_app/core/design/luxe_filter.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -25,16 +25,19 @@ class SellerCouponsView extends StatelessWidget {
       appBar: const CustomAppBarTwo(title: 'Coupons & Discounts'),
       body: Column(
         children: [
-          Obx(() => SellerFilterChipRow<CouponsScreenSegment>(
-                values: CouponsScreenSegment.values,
-                selected: controller.segment.value,
-                labelOf: (v) => v == CouponsScreenSegment.coupons ? 'Coupons' : 'Campaigns',
-                onSelected: controller.setSegment,
+          Obx(() => Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: LuxeSegmented(
+                  items: const ['Coupons', 'Campaigns'],
+                  index: controller.segment.value.index,
+                  onChanged: (i) => controller.setSegment(CouponsScreenSegment.values[i]),
+                ),
               )),
           Obx(() {
             if (controller.segment.value != CouponsScreenSegment.coupons) return const SizedBox.shrink();
             final selected = controller.filter.value;
-            return SellerFilterChipRow<CouponFilter>(
+            return LuxeFilterBar<CouponFilter>(
+              title: 'Filter coupons',
               values: CouponFilter.values,
               selected: selected,
               labelOf: (v) => switch (v) { CouponFilter.all => 'All', CouponFilter.active => 'Active', CouponFilter.expired => 'Expired' },

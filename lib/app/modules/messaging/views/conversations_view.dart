@@ -7,8 +7,8 @@ import 'package:book_store_app/app/modules/messaging/controllers/conversations_c
 import 'package:book_store_app/app/modules/messaging/widgets/conversation_tile.dart';
 import 'package:book_store_app/app/modules/messaging/widgets/conversations_shimmer.dart';
 import 'package:book_store_app/config/resources/app_icons.dart';
-import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
+import 'package:book_store_app/core/design/luxe_filter.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -98,16 +98,16 @@ class _FilterChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 8),
-      child: Obx(
-        () => Row(
-          children: [
-            LuxeChip(label: 'All'.tr, selected: !c.unreadOnly.value, onTap: () => c.setUnreadOnly(false)),
-            const SizedBox(width: 8),
-            LuxeChip(label: 'Unread'.tr, selected: c.unreadOnly.value, onTap: () => c.setUnreadOnly(true)),
-          ],
-        ),
+    return Obx(
+      () => LuxeFilterBar<bool>(
+        translate: true,
+        title: 'Filter messages'.tr,
+        values: const [false, true],
+        selected: c.unreadOnly.value,
+        labelOf: (unread) => unread ? 'Unread'.tr : 'All'.tr,
+        iconOf: (unread) => unread ? Icons.mark_chat_unread_outlined : Icons.forum_outlined,
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+        onSelected: c.setUnreadOnly,
       ),
     );
   }

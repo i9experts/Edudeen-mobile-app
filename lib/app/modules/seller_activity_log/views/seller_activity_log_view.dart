@@ -5,6 +5,7 @@ import 'package:book_store_app/app/modules/seller_activity_log/controllers/selle
 import 'package:book_store_app/app/modules/seller_activity_log/widgets/activity_log_tile.dart';
 import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:book_store_app/core/design/luxe_seller.dart';
+import 'package:book_store_app/core/design/luxe_filter.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -183,7 +184,8 @@ class _Filters extends StatelessWidget {
         );
       }),
       const SizedBox(height: 10),
-      Obx(() => SellerFilterChipRow<String?>(
+      Obx(() => LuxeFilterBar<String?>(
+            title: 'Filter activity',
             values: const [null, ...kActivityLogCategories],
             selected: c.selectedCategory.value,
             labelOf: (v) => v == null ? 'All' : activityLogCategoryLabel(v),

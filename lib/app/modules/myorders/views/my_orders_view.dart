@@ -12,7 +12,7 @@ import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/core/widgets/base_empty_view.dart';
 import 'package:book_store_app/app/bottom_bar/widget/app_nav_bar.dart';
 import 'package:book_store_app/core/design/luxe.dart';
-import 'package:book_store_app/core/design/luxe_commerce.dart';
+import 'package:book_store_app/core/design/luxe_filter.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/my_orders_controller.dart';
@@ -74,26 +74,15 @@ class MyOrdersView extends StatelessWidget {
                     for (var i = 0; i < controller.tabs.length; i++)
                       controller.tabCount(i),
                   ];
-                  return SizedBox(
-                    height: 48,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsetsDirectional.symmetric(
-                        horizontal: 20,
-                      ),
-                      itemCount: controller.tabs.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 8),
-                      itemBuilder: (_, i) {
-                        final count = counts[i];
-                        return LuxeChip(
-                          label: count > 0
-                              ? '${controller.tabs[i].tr} · $count'
-                              : controller.tabs[i].tr,
-                          selected: selected == i,
-                          onTap: () => controller.changeTab(i),
-                        );
-                      },
-                    ),
+                  return LuxeFilterBar<int>(
+                    translate: true,
+                    title: 'Filter orders'.tr,
+                    values: List.generate(counts.length, (i) => i),
+                    selected: selected,
+                    labelOf: (i) => controller.tabs[i].tr,
+                    countOf: (i) => counts[i] > 0 ? counts[i] : null,
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    onSelected: controller.changeTab,
                   );
                 }),
                 const SizedBox(height: 8),

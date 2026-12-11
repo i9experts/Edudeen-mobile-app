@@ -6,7 +6,7 @@ import 'package:book_store_app/app/modules/ai_studio/controllers/ai_studio_histo
 import 'package:book_store_app/app/modules/ai_studio/widgets/ai_luxe_widgets.dart';
 import 'package:book_store_app/app/modules/seller/widgets/screen_states.dart';
 import 'package:book_store_app/core/design/luxe_commerce.dart';
-import 'package:book_store_app/core/design/luxe_seller.dart';
+import 'package:book_store_app/core/design/luxe_filter.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -21,7 +21,8 @@ class AiStudioHistoryView extends GetView<AiStudioHistoryController> {
         children: [
           Obx(() {
             final type = controller.filterToolType.value;
-            return SellerFilterChipRow<AiToolMeta?>(
+            return LuxeFilterBar<AiToolMeta?>(
+              title: 'Filter history',
               values: controller.filterOptions,
               selected: type == null ? null : AiToolMeta.byToolType(type),
               labelOf: (m) => m?.shortTitle ?? 'All',

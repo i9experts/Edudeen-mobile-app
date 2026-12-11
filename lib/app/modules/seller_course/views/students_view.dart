@@ -6,6 +6,7 @@ import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:book_store_app/core/design/luxe_seller.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
+import 'package:book_store_app/core/design/luxe_filter.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -56,7 +57,9 @@ class StudentsView extends GetView<StudentsController> {
                   ),
                 ),
               const SizedBox(height: 8),
-              SellerFilterChipRow<StudentStatus>(
+              LuxeFilterBar<StudentStatus>(
+                title: 'Filter students',
+                noun: 'students',
                 values: StudentStatus.values,
                 selected: controller.status.value,
                 labelOf: (s) => s.label,

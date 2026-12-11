@@ -12,6 +12,7 @@ import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:book_store_app/core/design/luxe_seller.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
+import 'package:book_store_app/core/design/luxe_filter.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -27,7 +28,9 @@ class ProductsTabsBar extends StatelessWidget {
     return Obx(() {
       final selected = controller.selectedTab.value;
       final counts = {for (final t in ProductsTab.values) t: controller.countForTab(t)};
-      return SellerFilterChipRow<ProductsTab>(
+      return LuxeFilterBar<ProductsTab>(
+        title: 'Filter products',
+        noun: 'products',
         values: ProductsTab.values,
         selected: selected,
         labelOf: (t) => t.label,

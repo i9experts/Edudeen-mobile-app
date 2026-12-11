@@ -3,6 +3,7 @@ import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:book_store_app/core/design/luxe_seller.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
+import 'package:book_store_app/core/design/luxe_filter.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -18,12 +19,22 @@ class OrdersTabsBar extends StatelessWidget {
       // Read the observables here (Obx only tracks what build touches).
       final selected = controller.selectedTab.value;
       final counts = {for (final t in OrdersTab.values) t: controller.countForTab(t)};
-      return SellerFilterChipRow<OrdersTab>(
+      return LuxeFilterBar<OrdersTab>(
+        title: 'Filter orders',
+        noun: 'orders',
         values: OrdersTab.values,
         selected: selected,
         labelOf: (t) => t.label,
         countOf: (t) => counts[t],
         keyOf: (t) => Key('tab_${t.api}'),
+        iconOf: (t) => switch (t) {
+          OrdersTab.needsAction => Icons.error_outline_rounded,
+          OrdersTab.shipped => Icons.local_shipping_outlined,
+          OrdersTab.delivered => Icons.inventory_2_outlined,
+          OrdersTab.completed => Icons.check_circle_outline_rounded,
+          OrdersTab.cancelled => Icons.cancel_outlined,
+          OrdersTab.all => Icons.grid_view_rounded,
+        },
         onSelected: controller.setTab,
       );
     });
