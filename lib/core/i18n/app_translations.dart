@@ -53,6 +53,13 @@ class AppTranslations extends Translations {
     // Splash / onboarding
     'Skip': 'چھوڑیں',
     'Get started': 'شروع کریں',
+    'Everything for Education, in One Place': 'تعلیم کی ہر چیز، ایک ہی جگہ',
+    'Textbooks, guides, past papers, worksheets and stationery from trusted sellers.': 'قابلِ اعتماد فروخت کنندگان سے نصابی کتب، گائیڈز، پرانے پرچے، ورک شیٹس اور سٹیشنری۔',
+    'Find Your Class in Seconds': 'اپنی جماعت لمحوں میں تلاش کریں',
+    'Browse from Class 1 to O Levels by subject, board and format. Physical books or instant digital downloads.': 'جماعت اول سے او لیول تک مضمون، بورڈ اور فارمیٹ کے لحاظ سے دیکھیں۔ چھپی ہوئی کتابیں یا فوری ڈیجیٹل ڈاؤن لوڈ۔',
+    'Learn Your Way': 'اپنے انداز میں سیکھیں',
+    'Read digital resources anytime from your Library, or get physical books delivered to your door.': 'اپنی لائبریری سے ڈیجیٹل مواد کسی بھی وقت پڑھیں، یا چھپی ہوئی کتابیں اپنے دروازے پر منگوائیں۔',
+    'Own a store? Open it in minutes and reach students, parents and teachers across Pakistan.': 'اسٹور ہے؟ منٹوں میں کھولیں اور پورے پاکستان کے طلبہ، والدین اور اساتذہ تک پہنچیں۔',
     'Knowledge · Beautifully Delivered': 'علم · خوبصورتی سے',
 
     // Auth (Luxe)
