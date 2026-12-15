@@ -19,6 +19,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get/get.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -83,18 +84,69 @@ class MyApp extends StatelessWidget {
           ],
           initialRoute: AppPages.initialRoute,
           getPages: AppPages.routes,
-          // Clamp OS accessibility text scaling so extreme settings can't
-          // compound with CustomText's device-pixel-ratio-driven `.sp` and
-          // blow out hand-fit layouts (icon buttons, search bar, badges).
+          // Clamp OS accessibility text scaling (0.85-1.15) so extreme settings
+          // cannot blow out the hand-fit layouts (icon buttons, search bar,
+          // badges, bottom bars).
+          //
+          // Edge-to-edge (targetSdk 36): on Android the system navigation bar is
+          // transparent and the app draws behind it. Many screens (plain Scaffold +
+          // scroll view) never added that inset, so their last button or row was
+          // cut off or hidden under the back/home/recents buttons. The whole app
+          // now lives ABOVE the navigation bar instead: the bottom inset is taken
+          // off the app area here (and removed from MediaQuery so no screen counts
+          // it twice), and a strip in the page colour fills the bar's area.
+          // While the keyboard is up it covers the bar, so no padding is kept.
           builder: (context, child) {
             final mq = MediaQuery.of(context);
-            return MediaQuery(
-              data: mq.copyWith(
-                textScaler: TextScaler.linear(
-                  mq.textScaler.scale(1).clamp(0.9, 1.3), // R4: up to 1.3x
+            final android = defaultTargetPlatform == TargetPlatform.android;
+            final navInset = android ? mq.viewPadding.bottom : 0.0;
+            final lift = (navInset - mq.viewInsets.bottom).clamp(0.0, navInset);
+            // Phones narrower than 400 dp (most Android phones, 360 dp) get a
+            // slightly smaller base text so the Luxe type scale, tuned for wider
+            // screens, no longer looks oversized there.
+            final compact = mq.size.shortestSide < 400 ? 0.92 : 1.0;
+            // Fallback status-bar style (dark icons for the light pages). Night
+            // screens (splash, onboarding, auth) set their own light style
+            // deeper in the tree, which wins over this one.
+            return AnnotatedRegion<SystemUiOverlayStyle>(
+              value: const SystemUiOverlayStyle(
+                statusBarColor: Colors.transparent,
+                statusBarIconBrightness: Brightness.dark,
+                statusBarBrightness: Brightness.light,
+              ),
+              child: MediaQuery(
+                data: mq.copyWith(
+                  textScaler: TextScaler.linear(
+                    mq.textScaler.scale(1).clamp(0.85, 1.15) * compact,
+                  ),
+                  padding: android
+                      ? mq.padding.copyWith(bottom: 0)
+                      : mq.padding,
+                  viewPadding: android
+                      ? mq.viewPadding.copyWith(bottom: 0)
+                      : mq.viewPadding,
+                ),
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      bottom: lift,
+                      child: MaintenanceGate(child: child!),
+                    ),
+                    if (navInset > 0)
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        height: navInset,
+                        child: IgnorePointer(
+                          child: ColoredBox(
+                            color: Theme.of(context).scaffoldBackgroundColor,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
-              child: MaintenanceGate(child: child!),
             );
           },
         );
