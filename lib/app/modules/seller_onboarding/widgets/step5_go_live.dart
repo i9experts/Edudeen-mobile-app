@@ -35,6 +35,34 @@ class Step5GoLive extends StatelessWidget {
               ]),
             )),
         const SizedBox(height: 12),
+        // No plan to choose: the backend puts every new store on the free plan.
+        // Wording stays neutral (no buy / upgrade / billing offer) per the seller wording rule.
+        Obx(() => LuxeSurface(
+              padding: const EdgeInsets.all(16),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Your plan', style: TextStyle(fontFamily: Luxe.serif, fontSize: 16, fontWeight: FontWeight.w600, color: cs.onSurface)),
+                const SizedBox(height: 8),
+                Text(
+                  controller.freePlanName.value.isEmpty
+                      ? 'You start on the free plan. You can look at your plan any time from More > Plan.'
+                      : 'You start on the ${controller.freePlanName.value} plan. You can look at your plan any time from More > Plan.',
+                  style: TextStyle(fontSize: 14, height: 1.35, color: cs.onSurface),
+                ),
+                if (controller.freePlanTrialDays.value > 0) ...[
+                  const SizedBox(height: 6),
+                  Text('Includes a ${controller.freePlanTrialDays.value}-day free trial.', style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant)),
+                ],
+                for (final b in controller.freePlanBullets) ...[
+                  const SizedBox(height: 6),
+                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Icon(Icons.check_rounded, size: 16, color: cs.primary),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(b, style: TextStyle(fontSize: 13, height: 1.3, color: cs.onSurfaceVariant))),
+                  ]),
+                ],
+              ]),
+            )),
+        const SizedBox(height: 12),
         LuxeSurface(
           padding: const EdgeInsets.all(16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

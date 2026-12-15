@@ -1,4 +1,5 @@
 import 'package:book_store_app/core/design/luxe.dart';
+import 'dart:async';
 import 'dart:io';
 
 import 'package:book_store_app/app/components/app_image_picker.dart';
@@ -7,6 +8,7 @@ import 'package:book_store_app/app/data/repositories/category_repository.dart';
 import 'package:book_store_app/app/data/repositories/seller_repository.dart';
 import 'package:book_store_app/app/data/repositories/upload_repository.dart';
 import 'package:book_store_app/app/modules/category/models/category_model.dart';
+import 'package:book_store_app/app/modules/seller/utils/store_currency.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
 import 'package:book_store_app/shared_prefrences/app_prefrences.dart';
 import 'package:book_store_app/utils/toast_util.dart';
@@ -217,6 +219,19 @@ class SellerOnboardingController extends GetxController {
   final RxBool isSaving = false.obs;
   Rx<StoreModel?> createdStore = Rx(null);
 
+  /// True while the wizard checks for an existing store and a saved draft, so
+  /// the seller never sees an empty form flash and then jump.
+  final RxBool isBootstrapping = true.obs;
+
+  /// Furthest step reached (0-based), saved with the draft.
+  int _maxReached = 0;
+
+  /// The free plan the store starts on (shown on the last step). Empty until
+  /// loaded; the backend subscribes the store to it on creation.
+  final RxString freePlanName = ''.obs;
+  final RxList<String> freePlanBullets = <String>[].obs;
+  final RxInt freePlanTrialDays = 0.obs;
+
   final SellerRepository _sellerRepo;
   final UploadRepository _uploadRepo;
   final CategoryRepository _categoryRepo;
@@ -309,6 +324,8 @@ class SellerOnboardingController extends GetxController {
     final idx = step.value.index;
     if (idx < OnboardingStep.values.length - 1) {
       step.value = OnboardingStep.values[idx + 1];
+      if (step.value.index > _maxReached) _maxReached = step.value.index;
+      _saveDraft();
     }
   }
 
@@ -316,8 +333,134 @@ class SellerOnboardingController extends GetxController {
     final idx = step.value.index;
     if (idx > 0) {
       step.value = OnboardingStep.values[idx - 1];
+      _saveDraft();
     } else {
       Get.back();
+    }
+  }
+
+  // ── Draft (resume where the seller left off) ──────────────────────────────
+
+  /// The form as the draft endpoint stores it. Only fields that have a value
+  /// are included, so the body never carries a null.
+  Map<String, dynamic> draftForm() => {
+        if (storeName.value.trim().isNotEmpty) 'storeName': storeName.value.trim(),
+        if (storeCategoryId.value.isNotEmpty) 'categoryId': storeCategoryId.value,
+        if (storeCategory.value.isNotEmpty) 'categoryName': storeCategory.value,
+        if (storeDescription.value.trim().isNotEmpty) 'description': storeDescription.value.trim(),
+        if (storeCurrency.value.isNotEmpty) 'baseCurrency': storeCurrency.value,
+        if (sellerType.value != null) 'sellerType': sellerType.value!.apiValue,
+        if (whatYouSell.isNotEmpty) 'productTypes': whatYouSell.map((o) => o.apiValue).toList(),
+      };
+
+  /// Fire-and-forget: called on every step change, not on every keystroke.
+  void _saveDraft() {
+    if (createdStore.value != null) return;
+    unawaited(_sellerRepo.saveOnboardingDraft(
+      step: step.value.index + 1,
+      maxReached: _maxReached + 1,
+      form: draftForm(),
+    ));
+  }
+
+  /// Fills the wizard from a saved draft. Tolerant of a draft written by the
+  /// web wizard (which has more steps and may omit fields): unknown values are
+  /// ignored and the step is pulled back to the first one still incomplete.
+  void applyDraft(Map<String, dynamic> draft) {
+    final form = draft['form'] is Map ? Map<String, dynamic>.from(draft['form'] as Map) : <String, dynamic>{};
+
+    final name = form['storeName'];
+    if (name is String && name.trim().isNotEmpty) {
+      storeName.value = name;
+      storeNameCtrl.text = name;
+    }
+    final desc = form['description'];
+    if (desc is String && desc.trim().isNotEmpty) {
+      storeDescription.value = desc;
+      storeDescCtrl.text = desc;
+    }
+    final cat = form['categoryId'];
+    if (cat is String && cat.isNotEmpty) {
+      storeCategoryId.value = cat;
+      final n = form['categoryName'];
+      if (n is String) storeCategory.value = n;
+    }
+    final cur = form['baseCurrency'];
+    if (cur is String && kStoreCurrencies.contains(cur)) storeCurrency.value = cur;
+    final type = form['sellerType'];
+    if (type is String) {
+      sellerType.value = SellerTypeOption.values.firstWhereOrNull((t) => t.apiValue == type);
+    }
+    final pts = form['productTypes'];
+    if (pts is List) {
+      for (final pt in pts) {
+        final o = pt is String ? pt.asWhatYouSellOption : null;
+        if (o != null) whatYouSell.add(o);
+      }
+    }
+
+    final saved = (draft['step'] is num ? (draft['step'] as num).toInt() : 1) - 1;
+    final last = OnboardingStep.values.length - 1;
+    var target = saved.clamp(0, last);
+    // Never land on a step whose earlier steps are still incomplete.
+    for (var i = 0; i < target; i++) {
+      if (!_stepComplete(OnboardingStep.values[i])) {
+        target = i;
+        break;
+      }
+    }
+    step.value = OnboardingStep.values[target];
+    final mr = (draft['maxReached'] is num ? (draft['maxReached'] as num).toInt() : 1) - 1;
+    _maxReached = mr.clamp(target, last);
+  }
+
+  bool _stepComplete(OnboardingStep s) {
+    switch (s) {
+      case OnboardingStep.storeInfo:
+        return storeName.value.trim().isNotEmpty && storeCurrency.value.isNotEmpty;
+      case OnboardingStep.sellerType:
+        return sellerType.value != null;
+      case OnboardingStep.whatYouSell:
+        return whatYouSell.isNotEmpty;
+      case OnboardingStep.goLive:
+        return true;
+    }
+  }
+
+  /// Sellers who already own a store skip onboarding. Returns true when the
+  /// seller was sent to a dashboard/picker.
+  Future<bool> _redirectIfHasStore() async {
+    final stores = await _sellerRepo.getMyStores();
+    if (stores == null || stores.isEmpty) return false;
+    if (stores.length == 1) {
+      final only = stores.first;
+      await AppPreferences.saveStoreId(only.id);
+      await AppPreferences.saveStoreName(only.name);
+      await StoreCurrency.set(only.baseCurrency);
+      Get.offAllNamed(Routes.sellerHome);
+    } else {
+      Get.offAllNamed(Routes.sellerStores);
+    }
+    return true;
+  }
+
+  Future<void> _bootstrap() async {
+    try {
+      if (await _redirectIfHasStore()) return;
+      final results = await Future.wait([_sellerRepo.getOnboardingDraft(), _sellerRepo.getFreePlan()]);
+      final draft = results[0];
+      if (draft != null) applyDraft(draft);
+      final plan = results[1];
+      if (plan != null) {
+        freePlanName.value = (plan['name'] ?? '').toString();
+        freePlanTrialDays.value = plan['trialDays'] is num ? (plan['trialDays'] as num).toInt() : 0;
+        final bullets = plan['featureBullets'];
+        if (bullets is List) {
+          freePlanBullets.assignAll(bullets.map((e) => e.toString()).where((e) => e.trim().isNotEmpty).take(4));
+        }
+      }
+    } finally {
+      isBootstrapping.value = false;
     }
   }
 
@@ -416,8 +559,18 @@ class SellerOnboardingController extends GetxController {
 
     isSaving.value = false;
 
+    if (store == null && _sellerRepo.lastCreateStoreStatus == 409) {
+      // The seller already has the most stores one account can run (the API
+      // message was just shown). Send them to the stores they have instead.
+      await _redirectIfHasStore();
+      return;
+    }
+
     if (store != null) {
       createdStore.value = store;
+      // The API clears the saved draft when the store is created.
+      _maxReached = 0;
+      await StoreCurrency.set(store.baseCurrency);
       await AppPreferences.saveStoreId(store.id);
       await AppPreferences.saveStoreName(store.name);
       // Stores are active at once (verification retired, docs §11).
@@ -434,6 +587,7 @@ class SellerOnboardingController extends GetxController {
     storeNameCtrl = TextEditingController();
     storeDescCtrl = TextEditingController();
     _fetchMainCategories();
+    _bootstrap();
   }
 
   @override

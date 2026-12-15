@@ -396,6 +396,11 @@ class ApiConstants {
   static const String createStore = "$apiPrefix/store/create-store";
   static const String updateStore = "$apiPrefix/store/update-store";
   static const String myStores = "$apiPrefix/store/my-stores";
+  // Seller onboarding wizard: resume (GET) / save (PATCH) the draft.
+  static const String onboardingProgress =
+      "$apiPrefix/platform-plans/onboarding/progress";
+  static const String onboardingDraft =
+      "$apiPrefix/platform-plans/onboarding/draft";
   static String getStoreById(String id) => "$apiPrefix/store/getStoreById/$id";
   // KPIs (PKT), today block, action counts, setup checklist (docs 6.2).
   static String storeDashboardSummary(String storeId) =>

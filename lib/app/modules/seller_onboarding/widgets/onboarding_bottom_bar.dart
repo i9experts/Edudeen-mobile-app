@@ -14,7 +14,7 @@ class OnboardingBottomBar extends StatelessWidget {
     return Obx(() {
       final showBack = !controller.isFirstStep && !controller.isLastStep;
       final canProceed = controller.canProceed;
-      final isSaving = controller.isSaving.value;
+      final isSaving = controller.isSaving.value || controller.isBootstrapping.value;
       return Container(
         padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + MediaQuery.of(context).padding.bottom),
         decoration: BoxDecoration(color: cs.surface, border: Border(top: BorderSide(color: cs.outlineVariant))),

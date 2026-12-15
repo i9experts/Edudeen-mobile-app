@@ -19,6 +19,11 @@ class SellerRepository {
 
   final BaseClient _client = BaseClient();
 
+  /// HTTP status of the last failed [createStore] (409 = the seller already
+  /// has the most stores allowed), or null. Lets the caller react without the
+  /// repository knowing about navigation.
+  int? lastCreateStoreStatus;
+
   // ─── GET /api/store/my-stores ─────────────────────────────────────────────
 
   /// The seller's stores. Returns null when the request FAILED (network,
@@ -183,6 +188,7 @@ class SellerRepository {
     String? categoryId,
     String? description,
   }) async {
+    lastCreateStoreStatus = null;
     try {
       debugPrint('📤 createStore name=$name');
       final body = <String, dynamic>{
@@ -215,6 +221,7 @@ class SellerRepository {
       );
       return null;
     } on DioException catch (e) {
+      lastCreateStoreStatus = e.response?.statusCode;
       debugPrint('❌ DioException createStore: ${e.response?.statusCode}');
       debugPrint('   Response: ${e.response?.data}');
       DioExceptionHandler.handleDioException(e);
@@ -222,6 +229,71 @@ class SellerRepository {
     } catch (e) {
       debugPrint('❌ createStore error: $e');
       ToastUtil.showToast('Something went wrong. Please try again.');
+      return null;
+    }
+  }
+
+  // ─── GET /api/platform-plans/onboarding/progress ─────────────────────────
+
+  /// The saved onboarding draft `{step, maxReached, form}`, or null when there
+  /// is none (or the request failed). Never shows an error: resuming is a
+  /// convenience, the wizard works fine from step 1.
+  Future<Map<String, dynamic>?> getOnboardingDraft() async {
+    try {
+      final response = await _client.get(
+        ApiConstants.onboardingProgress,
+        requiresAuth: true,
+      );
+      final data = response.data is Map ? response.data['data'] : null;
+      final draft = data is Map ? data['draft'] : null;
+      return draft is Map ? Map<String, dynamic>.from(draft) : null;
+    } catch (e) {
+      debugPrint('onboarding progress unavailable: $e');
+      return null;
+    }
+  }
+
+  // ─── PATCH /api/platform-plans/onboarding/draft ──────────────────────────
+
+  /// Saves the wizard position + form. Best effort and silent: a failed save
+  /// must never interrupt the seller. [form] must already be free of nulls.
+  Future<bool> saveOnboardingDraft({
+    required int step,
+    required int maxReached,
+    required Map<String, dynamic> form,
+  }) async {
+    try {
+      final response = await _client.patch(
+        ApiConstants.onboardingDraft,
+        data: {'step': step, 'maxReached': maxReached, 'form': form},
+        requiresAuth: true,
+      );
+      return response.data is Map && response.data['success'] == true;
+    } catch (e) {
+      debugPrint('onboarding draft not saved: $e');
+      return false;
+    }
+  }
+
+  // ─── GET /api/platform-plans/public ──────────────────────────────────────
+
+  /// The free plan a new store starts on (`{name, featureBullets, trialDays}`),
+  /// or null. Only used to describe the plan on the last step; the backend
+  /// subscribes the store to it by itself when the store is created.
+  Future<Map<String, dynamic>?> getFreePlan() async {
+    try {
+      final response = await _client.get(
+        ApiConstants.platformPlansPublic,
+        requiresAuth: false,
+      );
+      final data = response.data is Map ? response.data['data'] : null;
+      if (data is! List) return null;
+      for (final p in data) {
+        if (p is Map && p['isFree'] == true) return Map<String, dynamic>.from(p);
+      }
+      return null;
+    } catch (e) {
+      debugPrint('free plan unavailable: $e');
       return null;
     }
   }

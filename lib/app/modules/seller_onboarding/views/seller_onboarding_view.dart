@@ -34,6 +34,9 @@ class SellerOnboardingView extends StatelessWidget {
           OnboardingStepBar(controller: controller),
           Expanded(
             child: Obx(() {
+              if (controller.isBootstrapping.value) {
+                return const Center(child: CircularProgressIndicator(color: Luxe.gold));
+              }
               return AnimatedSwitcher(
                 duration: const Duration(milliseconds: 300),
                 // Top-aligned: short steps must not float in the middle of the screen.
