@@ -644,13 +644,18 @@ class _DockTile extends StatelessWidget {
         const SizedBox(height: 3),
         // Dock labels grow with the text size only up to x1.15 (the tab bar has a
         // fixed width); the full label stays in the Semantics node above.
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            item.label,
-            maxLines: 1,
-            textScaler: dockLabelScaler(MediaQuery.textScalerOf(context)),
-            style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600),
+        // The 5 tiles are ~63 dp wide on a 360 dp phone: keep a little air on
+        // both sides so a long label ("Dashboard") never touches the pill edge.
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 5),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              item.label,
+              maxLines: 1,
+              textScaler: dockLabelScaler(MediaQuery.textScalerOf(context)),
+              style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600),
+            ),
           ),
         ),
       ],
@@ -808,7 +813,7 @@ class LuxeAuthScaffold extends StatelessWidget {
                       const SizedBox(height: 8),
                       LuxeRise(
                         order: 1,
-                        child: subtitleWidget ?? Text(subtitle!, style: const TextStyle(color: Luxe.mutedOnDark, fontSize: 15, height: 1.45)),
+                        child: subtitleWidget ?? Text(subtitle!, style: TextStyle(color: Luxe.mutedOnDark, fontSize: 15, height: Directionality.of(context) == TextDirection.rtl ? 1.9 : 1.45)),
                       ),
                     ],
                     const SizedBox(height: 24),

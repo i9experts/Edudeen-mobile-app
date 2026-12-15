@@ -3,7 +3,9 @@ import 'package:book_store_app/config/resources/app_icons.dart';
 import 'package:book_store_app/core/design/luxe.dart';
 import 'package:flutter/material.dart';
 
-/// Rounded-square icon button face (44 px by default) with an optional gold count badge.
+/// Rounded-square icon button face (44 dp by default; pass a smaller [size]
+/// when it sits inside a 44 dp tap target so neighbours keep a gap) with an
+/// optional gold count badge.
 class IconBadge extends StatelessWidget {
   final String icon;
   final int count;
@@ -33,7 +35,7 @@ class IconBadge extends StatelessWidget {
           height: size,
           decoration: BoxDecoration(
             color: cs.primary.withValues(alpha: .08),
-            borderRadius: BorderRadius.circular(compact ? 13 : 15),
+            borderRadius: BorderRadius.circular(size * 0.34),
           ),
           alignment: Alignment.center,
           child: ischild ? child : SvgIcon(assetName: icon, size: compact ? 18 : 20, color: cs.primary),

@@ -1128,7 +1128,7 @@ class SellerFilterChipRow<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 52,
+      height: 60,
       child: LuxeEdgeFade(
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
