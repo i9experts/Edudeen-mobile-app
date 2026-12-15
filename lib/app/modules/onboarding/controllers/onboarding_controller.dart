@@ -28,13 +28,9 @@ class OnboardingController extends GetxController {
   Future<void> _loadSlides() async {
     isLoading.value = true;
     final result = await _repository.fetchSlides();
-    // No slides configured by the admin yet — nothing to show, so treat
-    // this launch as already onboarded rather than rendering an empty screen.
-    if (result.isEmpty) {
-      await finish();
-      return;
-    }
-    slides.assignAll(result);
+    // No slides configured by the admin (or the request failed): fall back to
+    // the built-in intro slides so a first launch still gets an onboarding.
+    slides.assignAll(result.isEmpty ? OnboardingSlideModel.defaults : result);
     isLoading.value = false;
   }
 
