@@ -35,7 +35,7 @@ class BottomCheckoutBar extends StatelessWidget {
       () => controller.isLoading.value
           ? ShimmerUserGreeting()
           : Container(
-              padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 16),
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 8),
               decoration: BoxDecoration(
                 color: cs.surface,
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
@@ -71,7 +71,7 @@ class BottomCheckoutBar extends StatelessWidget {
                     alignment: AlignmentDirectional.centerStart,
                     child: Text('Final total confirmed at checkout.'.tr, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 4),
                   Row(
                     children: [
                       Semantics(

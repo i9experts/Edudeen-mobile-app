@@ -81,36 +81,40 @@ class CartItemWidget extends StatelessWidget {
                     for (final o in item.options) LuxeBadge('${o.name}: ${o.value}', tone: LuxeTone.muted),
                   ],
                 ),
-                const SizedBox(height: 8),
-                Obx(() => Text(
-                      CartSubtotal.lineText(item, controller.backendCart.value?.displayCurrency, Money.format) ??
-                          currencyController.format(item.actualPrice, item.currency),
-                      style: TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600, color: cs.onSurface),
-                    )),
-                const SizedBox(height: 8),
-                LayoutBuilder(builder: (context, c) {
-                  final actions = [
+                const SizedBox(height: 4),
+                // Price and the two icon actions share one row (the details
+                // column is only ~180 dp wide on a 360 dp phone); the quantity
+                // stepper sits on its own row beneath.
+                Row(
+                  children: [
+                    Expanded(
+                      child: Obx(() => Text(
+                            CartSubtotal.lineText(item, controller.backendCart.value?.displayCurrency, Money.format) ??
+                                currencyController.format(item.actualPrice, item.currency),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontFamily: Luxe.serif, fontSize: 17, fontWeight: FontWeight.w600, color: cs.onSurface),
+                          )),
+                    ),
                     IconButton(
                       tooltip: 'Move to Wishlist'.tr,
-                      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                      visualDensity: VisualDensity.compact,
+                      constraints: const BoxConstraints(minWidth: 40, minHeight: 44),
+                      padding: EdgeInsets.zero,
                       onPressed: () => controller.showWishListConformation(onRightButtonTap: () => controller.moveToWishlist(item)),
                       icon: Icon(Icons.favorite_border_rounded, size: 21, color: cs.onSurfaceVariant),
                     ),
                     IconButton(
                       tooltip: 'Remove from cart'.tr,
-                      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                      visualDensity: VisualDensity.compact,
+                      constraints: const BoxConstraints(minWidth: 40, minHeight: 44),
+                      padding: EdgeInsets.zero,
                       onPressed: _remove,
                       icon: const Icon(Icons.delete_outline_rounded, size: 22, color: Color(0xFFDE4560)),
                     ),
-                  ];
-                  final stepper = IncDicrQuantityWidget(item: item);
-                  // Stepper (~118) + two 44 pt actions: on a narrow card the
-                  // actions drop under the stepper instead of overflowing.
-                  if (c.maxWidth < 118 + 88 + 8) {
-                    return Wrap(spacing: 4, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [stepper, ...actions]);
-                  }
-                  return Row(children: [Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: stepper)), ...actions]);
-                }),
+                  ],
+                ),
+                Align(alignment: AlignmentDirectional.centerStart, child: IncDicrQuantityWidget(item: item)),
               ],
             ),
           ),
