@@ -28,7 +28,7 @@ class SellerSettingsView extends StatelessWidget {
                 onRefresh: controller.refreshData,
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.only(bottom: Get.height / 8),
+                  padding: EdgeInsets.only(bottom: 16 + MediaQuery.paddingOf(context).bottom),
                   children: [
                     SellerStoreCard(controller: controller),
                     for (final s in sections) SellerMenuSection(section: s),

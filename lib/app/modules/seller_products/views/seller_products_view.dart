@@ -22,6 +22,9 @@ class SellerProductsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Read before the inner Scaffold below: because it has a bottomNavigationBar it
+    // strips the bottom padding (the floating dock) from its own body.
+    final dockInset = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
       bottomNavigationBar: ProductsSelectionBar(controller: controller),
       body: Column(
@@ -48,7 +51,7 @@ class SellerProductsView extends StatelessWidget {
                   return LayoutBuilder(
                     builder: (_, box) => ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      children: [SizedBox(height: box.maxHeight, child: ErrorRetry(message: 'Could not load products', onRetry: controller.refreshData))],
+                      children: [SizedBox(height: box.maxHeight, child: Padding(padding: EdgeInsets.only(bottom: dockInset), child: ErrorRetry(message: 'Could not load products', onRetry: controller.refreshData)))],
                     ),
                   );
                 }
@@ -59,14 +62,14 @@ class SellerProductsView extends StatelessWidget {
                   return LayoutBuilder(
                     builder: (_, box) => ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      children: [SizedBox(height: box.maxHeight, child: ProductsEmptyState(isSearch: isSearch))],
+                      children: [SizedBox(height: box.maxHeight, child: Padding(padding: EdgeInsets.only(bottom: dockInset), child: ProductsEmptyState(isSearch: isSearch)))],
                     ),
                   );
                 }
 
                 return ListView.separated(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.fromLTRB(16, 8, 16, Get.height / 8),
+                  padding: EdgeInsets.fromLTRB(16, 8, 16, 16 + dockInset),
                   itemCount: products.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (_, i) => ProductCard(

@@ -36,7 +36,9 @@ class ErrorRetry extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(28),
+        // The bottom padding Scaffold(extendBody) reports (the floating dock +
+        // system inset) keeps the message centred above the dock, not behind it.
+        padding: EdgeInsets.fromLTRB(28, 28, 28, 28 + MediaQuery.paddingOf(context).bottom),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Container(
             width: 72,
@@ -66,7 +68,9 @@ class EmptyMessage extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(28),
+        // The bottom padding Scaffold(extendBody) reports (the floating dock +
+        // system inset) keeps the message centred above the dock, not behind it.
+        padding: EdgeInsets.fromLTRB(28, 28, 28, 28 + MediaQuery.paddingOf(context).bottom),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Container(
             width: 76,

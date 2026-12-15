@@ -30,7 +30,7 @@ class SellerHomeView extends StatelessWidget {
             child: CustomRefreshWrapper(
               onRefresh: () => controller.refreshData(),
               child: SingleChildScrollView(
-                padding: EdgeInsets.only(bottom: Get.height / 9),
+                padding: EdgeInsets.only(bottom: 16 + MediaQuery.paddingOf(context).bottom),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

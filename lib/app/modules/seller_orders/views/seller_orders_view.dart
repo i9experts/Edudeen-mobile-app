@@ -20,6 +20,8 @@ class SellerOrdersView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    // The floating dock's height; empty/error messages are lifted above it.
+    final dockInset = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
       body: Column(
         children: [
@@ -42,7 +44,7 @@ class SellerOrdersView extends StatelessWidget {
                       children: [
                         SizedBox(
                           height: box.maxHeight,
-                          child: ErrorRetry(message: 'Could not load orders', onRetry: controller.refreshData),
+                          child: Padding(padding: EdgeInsets.only(bottom: dockInset), child: ErrorRetry(message: 'Could not load orders', onRetry: controller.refreshData)),
                         ),
                       ],
                     ),
@@ -53,13 +55,13 @@ class SellerOrdersView extends StatelessWidget {
                   return LayoutBuilder(
                     builder: (_, box) => ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      children: [SizedBox(height: box.maxHeight, child: const OrdersEmptyState())],
+                      children: [SizedBox(height: box.maxHeight, child: Padding(padding: EdgeInsets.only(bottom: dockInset), child: const OrdersEmptyState()))],
                     ),
                   );
                 }
                 return ListView.separated(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.fromLTRB(16, 16, 16, Get.height / 8),
+                  padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + dockInset),
                   itemCount: orders.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (_, i) => OrderCard(order: orders[i], controller: controller),

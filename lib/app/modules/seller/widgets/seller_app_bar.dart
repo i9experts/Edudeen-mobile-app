@@ -70,7 +70,7 @@ class SellerAppBar extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontFamily: Luxe.serif,
-                        fontSize: 24,
+                        fontSize: 22,
                         fontWeight: FontWeight.w600,
                         color: cs.onSurface,
                       ),
@@ -84,8 +84,8 @@ class SellerAppBar extends StatelessWidget {
               onTap: () => Get.toNamed(Routes.sellerMessages),
               child: Obx(
                 () => IconBadge(
-                  size: 36,
                   icon: AppIcons.messageIcon,
+                  size: 38,
                   count: messagingBadge.unreadCount.value,
                 ),
               ),
@@ -95,8 +95,8 @@ class SellerAppBar extends StatelessWidget {
               onTap: () => Get.toNamed(Routes.notifications),
               child: Obx(
                 () => IconBadge(
-                  size: 36,
                   icon: AppIcons.notificationIcon,
+                  size: 38,
                   count: notificationsBadge.unreadCount.value,
                 ),
               ),
@@ -121,8 +121,8 @@ class SellerAppBar extends StatelessWidget {
                 label: 'Profile',
                 onTap: () => Get.toNamed(Routes.sellerEditProfile),
                 child: Container(
-                  width: 36,
-                  height: 36,
+                  width: 34,
+                  height: 34,
                   padding: const EdgeInsets.all(2),
                   decoration: const BoxDecoration(
                     shape: BoxShape.circle,
@@ -132,8 +132,8 @@ class SellerAppBar extends StatelessWidget {
                       ? ClipOval(
                           child: CommonImageView(
                             url: imageUrl,
-                            width: 32,
-                            height: 32,
+                            width: 30,
+                            height: 30,
                             fit: BoxFit.cover,
                           ),
                         )
