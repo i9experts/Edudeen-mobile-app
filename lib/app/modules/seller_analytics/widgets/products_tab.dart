@@ -32,7 +32,7 @@ class ProductsTab extends StatelessWidget {
             BaseSpacing.md,
             BaseSpacing.sm,
             BaseSpacing.md,
-            Get.height / 8,
+            16 + MediaQuery.paddingOf(context).bottom,
           ),
           itemCount:
               controller.products.length +

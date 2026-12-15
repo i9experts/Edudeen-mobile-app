@@ -32,7 +32,7 @@ class OverviewTab extends StatelessWidget {
             BaseSpacing.md,
             0,
             BaseSpacing.md,
-            Get.height / 8,
+            16 + MediaQuery.paddingOf(context).bottom,
           ),
           children: [
             AnalyticsKpiGrid(data: controller.overview.value),

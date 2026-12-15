@@ -30,7 +30,7 @@ class InventoryTab extends StatelessWidget {
             BaseSpacing.md,
             BaseSpacing.sm,
             BaseSpacing.md,
-            Get.height / 8,
+            16 + MediaQuery.paddingOf(context).bottom,
           ),
           children: [
             if (data.note.isNotEmpty) _NoteBanner(text: data.note),

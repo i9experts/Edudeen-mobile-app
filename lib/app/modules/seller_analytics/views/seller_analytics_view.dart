@@ -23,19 +23,28 @@ class SellerAnalyticsView extends StatelessWidget {
       body: Column(
         children: [
           SellerAppBar(title: 'Analytics'),
+          // The subtitle gets its own line: next to the range picker and the
+          // export button it only had ~130 dp on a 360 dp phone and was cut off.
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
             child: Row(
               children: [
                 Expanded(
                   child: Text(
-                    'Your store performance and growth',
-                    maxLines: 2,
+                    'Your store performance and growth'.tr,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant),
                   ),
                 ),
-                const SizedBox(width: 8),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+            child: Row(
+              children: [
+                const Spacer(),
                 AnalyticsRangeSelector(controller: controller),
                 const SizedBox(width: 8),
                 AnalyticsExportButton(controller: controller),
