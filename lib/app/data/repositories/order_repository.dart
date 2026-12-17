@@ -68,26 +68,19 @@ class OrderRepository {
         .toList();
   }
 
-  /// Get single order by ID
+  /// One of my orders by id, in the my-orders shape ([OrderModel] needs `orderId` and `stores`).
+  /// GET /api/orders/:id answers with the raw order (`_id`, `sellerOrders`), which does not parse into
+  /// [OrderModel] (empty id, no packages), so the order is looked up in my-orders instead.
   Future<OrderModel?> getOrderById(String orderId) async {
-    try {
-      // final token = await AppPreferences.getAccessTokenAsync();
-
-      debugPrint('🔄 Fetching order: $orderId');
-
-      final response = await _baseClient.get('${ApiConstants.orders}/$orderId', requiresAuth: true);
-
-      debugPrint('✅ Get Order Response: ${response.data}');
-
-      if (response.data['success'] == true) {
-        return OrderModel.fromJson(response.data['data']);
+    const pageSize = 50;
+    for (var page = 1; page <= 10; page++) {
+      final orders = await getMyOrders(page: page, limit: pageSize);
+      for (final o in orders) {
+        if (o.orderId == orderId) return o;
       }
-
-      return null;
-    } catch (e) {
-      debugPrint('❌ Get Order error: $e');
-      rethrow;
+      if (orders.length < pageSize) break;
     }
+    return null;
   }
 
   /// Cancel order — POST /api/orders/cancel/:orderId, body: { reason }
@@ -151,6 +144,37 @@ class OrderRepository {
       return false;
     }
   }
+
+  Future<bool> _record(String url, Map<String, dynamic> body, String fallback) async {
+    try {
+      final response = await _baseClient.post(url, data: body, requiresAuth: true);
+      if (response.data['success'] == true) return true;
+      ToastUtil.showToast(ApiError.msg(response.data['message']) ?? fallback);
+      return false;
+    } on DioException catch (e) {
+      DioExceptionHandler.handleDioException(e);
+      return false;
+    } catch (_) {
+      ToastUtil.showToast(fallback);
+      return false;
+    }
+  }
+
+  /// POST /api/orders/confirm-received/:orderId {storeId} - "I got it".
+  Future<bool> confirmReceived(String orderId, String storeId) =>
+      _record(ApiConstants.confirmReceived(orderId), {'storeId': storeId}, 'Could not save. Please try again.');
+
+  /// POST /api/orders/not-received/:orderId {storeId, reason 10-500 chars}.
+  Future<bool> reportNotReceived(String orderId, String storeId, String reason) =>
+      _record(ApiConstants.notReceived(orderId), {'storeId': storeId, 'reason': reason}, 'Could not send your report. Please try again.');
+
+  /// POST /api/orders/return-shipment/:orderId - the parcel sent back for one
+  /// approved item return (record only).
+  Future<bool> sendReturnShipment({required String orderId, required String storeId, required String itemId, required String carrier, required String trackingNumber, String? note}) => _record(
+        ApiConstants.returnShipment(orderId),
+        {'storeId': storeId, 'itemId': itemId, 'carrier': carrier, 'trackingNumber': trackingNumber, if ((note ?? '').isNotEmpty) 'note': note},
+        'Could not save the tracking. Please try again.',
+      );
 
   // ─── Digital product delivery ──────────────────────────────────────────────
 

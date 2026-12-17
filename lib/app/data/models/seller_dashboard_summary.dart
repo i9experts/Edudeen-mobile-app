@@ -66,7 +66,11 @@ class ChecklistStep {
     required this.done,
     required this.notNeeded,
     required this.path,
+    this.detail,
   });
+
+  /// Short second line while the step is open (e.g. "Under review").
+  final String? detail;
   final String key;
   final String label;
   final bool done;
@@ -79,6 +83,7 @@ class ChecklistStep {
         done: j['done'] == true,
         notNeeded: j['notNeeded'] == true,
         path: j['path']?.toString() ?? '',
+        detail: (j['detail']?.toString().trim().isEmpty ?? true) ? null : j['detail'].toString(),
       );
 }
 

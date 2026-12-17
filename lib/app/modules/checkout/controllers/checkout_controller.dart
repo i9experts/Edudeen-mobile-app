@@ -384,6 +384,10 @@ class CheckoutController extends GetxController {
     await loadDeliveryOffer();
   }
 
+  /// The zone list loaded and is empty (the server then uses each seller's own delivery fee).
+  bool get noShippingZones => !isLoadingShipping.value && shippingLoaded && shippingOptions.isEmpty;
+  bool shippingLoaded = false;
+
   Future<void> fetchShippingZones() async {
     try {
       isLoadingShipping.value = true;
@@ -394,6 +398,7 @@ class CheckoutController extends GetxController {
       final options = CheckoutDelivery.activeZones(zones).map((z) => z.toShippingOption()).toList();
 
       shippingOptions.assignAll(options);
+      shippingLoaded = true;
 
       // The zone was chosen before the checkout was created (cart). Show it;
       // the fee stays the server's `checkout.shippingFee`, never the zone

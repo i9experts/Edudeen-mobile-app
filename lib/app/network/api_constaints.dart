@@ -93,12 +93,6 @@ class ApiConstants {
   static const String maintenanceStatus =
       "$apiPrefix/platform-config/maintenance";
 
-  // ── Support chatbot (docs §5.15) ───────────────────────────────────────
-  static const String chatbotMessage = "$apiPrefix/chatbot/message";
-  static const String chatbotConversation = "$apiPrefix/chatbot/conversation";
-  static const String chatbotConversationMessage =
-      "$apiPrefix/chatbot/conversation/message";
-
   // ── Library / courses (docs §5.9, §5.10) ───────────────────────────────
   static const String myCourses = "$apiPrefix/courses/mine";
   // Buyer course player + certificates (B1/B2, backend 5adba44).
@@ -265,6 +259,15 @@ class ApiConstants {
   static String ordersByCheckout(String checkoutId) =>
       "$apiPrefix/orders/by-checkout/$checkoutId";
   static String getOrderById(String id) => "$apiPrefix/orders/$id";
+  static String confirmReceived(String id) => "$apiPrefix/orders/confirm-received/$id";
+  static String notReceived(String id) => "$apiPrefix/orders/not-received/$id";
+  static String returnShipment(String id) => "$apiPrefix/orders/return-shipment/$id";
+  static String refundReturnShipment(String requestId) => "$apiPrefix/refund-request/$requestId/return-shipment";
+  // Seller delivery handover (record only).
+  static String deliveryFailed(String id) => "$apiPrefix/orders/delivery-failed/$id";
+  static String pickupReady(String id) => "$apiPrefix/orders/pickup-ready/$id";
+  static String pickupReturned(String id) => "$apiPrefix/orders/pickup-returned/$id";
+  static String sellerOrdersExport(String storeId) => "$apiPrefix/orders/seller-orders/$storeId/export";
   static String cancelOrder(String id) => "$apiPrefix/orders/cancel/$id";
   static String returnRequest(String orderId) =>
       "$apiPrefix/orders/return-request/$orderId";

@@ -1,3 +1,6 @@
+import 'package:book_store_app/core/design/luxe_form_sheet.dart';
+import 'package:book_store_app/app/data/repositories/refund_request_repository.dart';
+import 'package:book_store_app/app/data/repositories/order_repository.dart';
 import 'package:book_store_app/utils/app_format.dart';
 import 'package:book_store_app/app/components/app_image_picker.dart';
 import 'package:book_store_app/app/components/buyer_states.dart';
@@ -89,6 +92,16 @@ class _RequestCard extends StatelessWidget {
               padding: const EdgeInsets.only(top: 8),
               child: Text('${'Seller said'.tr}: ${r.resolutionNotes}', key: const Key('sellerRejectReason'), style: TextStyle(color: cs.error, fontWeight: FontWeight.w600)),
             ),
+          _ReturnTracking(
+            shipment: r.returnShipment,
+            canEdit: r.canAddReturnTracking,
+            keyId: r.id,
+            onSave: (v) async {
+              final ok = await RefundRequestRepository().sendReturnShipment(r.id, carrier: v['carrier']!, trackingNumber: v['tracking']!, note: v['note']);
+              if (ok) await Get.find<RefundRequestController>().loadExistingRequests();
+              return ok;
+            },
+          ),
           if (r.history.isNotEmpty) ...[
             const SizedBox(height: 10),
             // Timeline: the real status history only.
@@ -114,6 +127,52 @@ class _RequestCard extends StatelessWidget {
   }
 }
 
+/// "I sent it back": the carrier and tracking number of the returned parcel.
+class _ReturnTracking extends StatelessWidget {
+  const _ReturnTracking({required this.shipment, required this.canEdit, required this.keyId, required this.onSave});
+  final ReturnShipment? shipment;
+  final bool canEdit;
+  final String keyId;
+  final Future<bool> Function(Map<String, String> values) onSave;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final s = shipment;
+    if (s == null && !canEdit) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (s != null)
+          Text('${'Sent back via'.tr} ${s.carrier} · ${AppFormat.ltr(s.trackingNumber)}', key: Key('returnShipment_$keyId'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: cs.onSurface)),
+        if (s == null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text('Approved. Send the item back, then add the carrier and tracking number so the seller can look for it.'.tr, style: TextStyle(fontSize: 12.5, height: 1.4, color: cs.onSurfaceVariant)),
+          ),
+        if (canEdit)
+          LuxeButton(
+            key: Key('addReturnTracking_$keyId'),
+            label: (s == null ? 'I sent it back' : 'Change tracking').tr,
+            icon: Icons.local_shipping_outlined,
+            style: LuxeButtonStyle.ghost,
+            height: 44,
+            onPressed: () => LuxeFormSheet.show(
+              title: 'Return tracking',
+              submitLabel: 'Save',
+              fields: const [
+                FormSheetField(id: 'carrier', label: 'Carrier (TCS, Leopards, PostEx...)', minLength: 1, maxLength: 60),
+                FormSheetField(id: 'tracking', label: 'Tracking number', minLength: 1, maxLength: 60),
+                FormSheetField(id: 'note', label: 'Note (optional)', maxLength: 300),
+              ],
+              onSubmit: onSave,
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
 class _ItemReturnCard extends StatelessWidget {
   const _ItemReturnCard({required this.item});
   final OrderItem item;
@@ -131,6 +190,18 @@ class _ItemReturnCard extends StatelessWidget {
           LuxeBadge('${'Return'.tr}: ${_statusLabel(item.returnStatus)}', tone: _statusTone(item.returnStatus)),
           if (item.returnStatus == 'rejected' && (item.returnRejectReason ?? '').isNotEmpty)
             Padding(padding: const EdgeInsets.only(top: 6), child: Text('${'Seller said'.tr}: ${item.returnRejectReason}', style: TextStyle(color: cs.error))),
+          if (item.returnStatus == 'approved' && item.type != 'digital')
+            _ReturnTracking(
+              shipment: item.returnShipment,
+              canEdit: item.canAddReturnTracking,
+              keyId: item.itemId,
+              onSave: (v) async {
+                final c = Get.find<RefundRequestController>();
+                final ok = await OrderRepository().sendReturnShipment(orderId: c.order.orderId, storeId: item.storeId, itemId: item.itemId, carrier: v['carrier']!, trackingNumber: v['tracking']!, note: v['note']);
+                if (ok) await c.reloadOrder();
+                return ok;
+              },
+            ),
         ]),
       ),
     );

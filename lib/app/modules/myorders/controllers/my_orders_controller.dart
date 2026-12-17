@@ -71,6 +71,23 @@ class MyOrdersController extends BaseController {
     }
   }
 
+  /// "I received it" for one package; the list is refreshed from the server.
+  Future<bool> confirmReceived(OrderModel order, OrderStore store) async {
+    final ok = await _orderRepository.confirmReceived(order.orderId, store.storeId);
+    if (ok) {
+      ToastUtil.showToast('Thanks for confirming');
+      await fetchOrders();
+    }
+    return ok;
+  }
+
+  /// "Not received" with the buyer's reason (10-500 characters).
+  Future<bool> reportNotReceived(OrderModel order, OrderStore store, String reason) async {
+    final ok = await _orderRepository.reportNotReceived(order.orderId, store.storeId, reason);
+    if (ok) await fetchOrders();
+    return ok;
+  }
+
   /// Refresh orders (pull to refresh)
   Future<void> refreshOrders() => fetchOrders();
 
@@ -127,8 +144,10 @@ class MyOrdersController extends BaseController {
       case 3:
         return e.orderStatus == 'shipped' || e.orderStatus == 'partially_shipped';
       case 4:
-        return e.orderStatus == 'completed';
+        return e.orderStatus == 'delivered';
       case 5:
+        return e.orderStatus == 'completed';
+      case 6:
         return e.orderStatus == 'cancelled';
       default:
         return true;
@@ -145,6 +164,7 @@ class MyOrdersController extends BaseController {
     'Pending',
     'Processing',
     'Shipped',
+    'Delivered',
     'Completed',
     'Cancelled',
   ];

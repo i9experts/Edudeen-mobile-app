@@ -175,3 +175,67 @@ List<TimelineStep> buildTimeline(SellerOrder o) {
 /// Confirm text for Mark as Paid: package, amount and order number as the server sent them.
 String markPaidMessage({required String amountText, required String orderNumber}) =>
     'Mark $amountText as received for this package of order #$orderNumber?';
+
+/// Delivery follow-up of one package as the seller sees it: pickup-point
+/// handover, failed attempts and the buyer's received / not-received answer.
+class SellerDelivery {
+  const SellerDelivery({
+    this.pickupState = 'none',
+    this.pickupReadyAt,
+    this.pickupDeadlineAt,
+    this.pickupCollectedAt,
+    this.canMarkReady = false,
+    this.canRecordReturn = false,
+    this.attempts = 0,
+    this.issues = const [],
+    this.buyerConfirmedAt,
+    this.notReceivedOpen = false,
+    this.notReceivedAt,
+    this.notReceivedReason,
+    this.autoCompleteAt,
+  });
+
+  /// none | ready | collected | expired | returned (only for pickup orders).
+  final String pickupState;
+  final DateTime? pickupReadyAt;
+  final DateTime? pickupDeadlineAt;
+  final DateTime? pickupCollectedAt;
+  final bool canMarkReady;
+  final bool canRecordReturn;
+  final int attempts;
+  final List<({String kind, String? reason, String? note, DateTime? at})> issues;
+  final DateTime? buyerConfirmedAt;
+
+  /// The buyer reported "not received" and it is not resolved. The list row
+  /// carries only this flag; the detail adds the date and reason.
+  final bool notReceivedOpen;
+  final DateTime? notReceivedAt;
+  final String? notReceivedReason;
+  final DateTime? autoCompleteAt;
+
+  static SellerDelivery fromJson(Map<String, dynamic> j) {
+    DateTime? d(dynamic v) => v == null ? null : DateTime.tryParse('$v')?.toLocal();
+    final p = j['pickup'] is Map ? j['pickup'] as Map : const {};
+    final nr = j['notReceived'] is Map ? j['notReceived'] as Map : const {};
+    return SellerDelivery(
+      pickupState: '${p['state'] ?? 'none'}',
+      pickupReadyAt: d(p['readyAt']),
+      pickupDeadlineAt: d(p['deadlineAt']),
+      pickupCollectedAt: d(p['collectedAt']),
+      canMarkReady: p['canMarkReady'] == true,
+      canRecordReturn: p['canRecordReturn'] == true,
+      attempts: (j['deliveryAttempts'] as num?)?.toInt() ?? 0,
+      issues: [
+        for (final i in (j['deliveryIssues'] as List? ?? const []).whereType<Map>())
+          (kind: '${i['kind'] ?? ''}', reason: _text(i['reason']), note: _text(i['note']), at: d(i['at'])),
+      ],
+      buyerConfirmedAt: d(j['buyerConfirmedAt']),
+      notReceivedOpen: j['notReceivedOpen'] == true || nr['open'] == true,
+      notReceivedAt: d(nr['at']),
+      notReceivedReason: _text(nr['reason']),
+      autoCompleteAt: d(j['autoCompleteAt']),
+    );
+  }
+
+  bool get isEmpty => pickupState == 'none' && attempts == 0 && issues.isEmpty && buyerConfirmedAt == null && !notReceivedOpen && autoCompleteAt == null && !canMarkReady;
+}

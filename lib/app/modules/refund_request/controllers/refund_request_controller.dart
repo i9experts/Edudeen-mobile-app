@@ -30,7 +30,7 @@ class RefundRequestController extends GetxController {
   final UploadRepository _uploads;
   final OrderModel? _orderOverride;
 
-  late final OrderModel order;
+  late OrderModel order;
   late final List<OrderStore> eligibleStores;
 
   final Rx<OrderStore?> selectedStore = Rx<OrderStore?>(null);
@@ -142,6 +142,17 @@ class RefundRequestController extends GetxController {
     photos.clear();
     selectedItemIds.clear();
     if (eligibleStores.length > 1) selectedStore.value = null;
+    await loadExistingRequests();
+  }
+
+  /// Re-reads this order (e.g. after the buyer added return tracking) and refreshes the lists.
+  Future<void> reloadOrder() async {
+    try {
+      final fresh = await _orders.getOrderById(order.orderId);
+      if (fresh != null) order = fresh;
+    } catch (_) {
+      // Keep what is shown.
+    }
     await loadExistingRequests();
   }
 

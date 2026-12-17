@@ -94,7 +94,7 @@ class CheckoutView extends StatelessWidget {
     return Obx(() {
       final digital = controller.isAllDigital;
       final addressDone = digital || controller.addressController.defaultAddress.value != null;
-      final shippingDone = digital || controller.pickupPoint.value != null || controller.selectedShipping.value != null;
+      final shippingDone = digital || controller.pickupPoint.value != null || controller.noShippingZones || controller.selectedShipping.value != null;
       final steps = digital ? ['Review'.tr, 'Pay'.tr] : ['Address'.tr, 'Delivery'.tr, 'Pay'.tr];
       final done = <int>{
         if (!digital && addressDone) 0,
@@ -336,7 +336,8 @@ class CheckoutView extends StatelessWidget {
   Widget shippingSection(Size size) {
     return Obx(() {
       // The point's own fee replaces the delivery zone.
-      if (controller.pickupPoint.value != null) return const SizedBox.shrink();
+      // No delivery zones exist: the server charges each seller's own delivery fee, there is nothing to choose.
+      if (controller.pickupPoint.value != null || controller.noShippingZones) return const SizedBox.shrink();
       final shipping = controller.selectedShipping.value;
       final cs = Theme.of(Get.context!).colorScheme;
 

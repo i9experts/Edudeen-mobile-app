@@ -168,7 +168,7 @@ class DashboardChecklistCard extends StatelessWidget {
             for (final step in s.steps)
               LuxeListItem(
                 title: step.label,
-                subtitle: step.notNeeded ? 'Not needed for your store' : null,
+                subtitle: step.notNeeded ? 'Not needed for your store' : (step.done ? null : step.detail),
                 leading: Icon(step.done ? Icons.check_circle_rounded : Icons.radio_button_unchecked, color: step.done ? const Color(0xFF17A07A) : cs.outline),
                 trailing: step.done || actionFor(step.path) == null ? const SizedBox.shrink() : null,
                 onTap: step.done ? null : actionFor(step.path),

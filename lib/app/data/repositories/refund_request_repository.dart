@@ -19,6 +19,27 @@ class RefundRequestRepository {
   /// so a double-tap/retry can't create two refund requests.
   Map<String, dynamic> get _idempotencyHeader => {'Idempotency-Key': _uuid.v4()};
 
+  /// POST /api/refund-request/:id/return-shipment - the parcel sent back for
+  /// an approved request (record only).
+  Future<bool> sendReturnShipment(String requestId, {required String carrier, required String trackingNumber, String? note}) async {
+    try {
+      final response = await _client.post(
+        ApiConstants.refundReturnShipment(requestId),
+        data: {'carrier': carrier, 'trackingNumber': trackingNumber, if ((note ?? '').isNotEmpty) 'note': note},
+        requiresAuth: true,
+      );
+      if (response.data['success'] == true) return true;
+      ToastUtil.showToast(ApiError.msg(response.data['message']) ?? 'Could not save the tracking. Please try again.');
+      return false;
+    } on DioException catch (e) {
+      DioExceptionHandler.handleDioException(e);
+      return false;
+    } catch (_) {
+      ToastUtil.showToast('Could not save the tracking. Please try again.');
+      return false;
+    }
+  }
+
   /// POST /api/refund-request
   Future<bool> create({
     required String orderId,

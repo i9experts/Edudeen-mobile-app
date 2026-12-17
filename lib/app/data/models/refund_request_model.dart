@@ -1,3 +1,5 @@
+import 'package:book_store_app/app/modules/myorders/models/order_item_model.dart';
+
 /// Item-level refund request — `api/refund-request` (supersedes the old
 /// free-text `orders/return-request` flow). One request always scopes to a
 /// single seller's items within one order (`sellerOrderId`), never the whole
@@ -26,6 +28,11 @@ class RefundRequestModel {
 
   /// [{status, at, by, byRole, note?}] (refund-request history, newest last).
   final List<Map<String, dynamic>> history;
+
+  /// The parcel the buyer sent back, and whether the seller already
+  /// confirmed it (then it can no longer be changed).
+  final ReturnShipment? returnShipment;
+  final bool returnConfirmed;
   final DateTime createdAt;
   final DateTime? updatedAt;
 
@@ -51,6 +58,8 @@ class RefundRequestModel {
     this.note,
     this.evidenceImages = const [],
     this.history = const [],
+    this.returnShipment,
+    this.returnConfirmed = false,
     required this.createdAt,
     this.updatedAt,
   });
@@ -69,6 +78,8 @@ class RefundRequestModel {
       note: json['note'] as String?,
       evidenceImages: (json['evidenceImages'] as List?)?.map((e) => '$e').toList() ?? const [],
       history: [for (final h in (json['history'] as List? ?? const [])) if (h is Map) Map<String, dynamic>.from(h)],
+      returnShipment: ReturnShipment.fromJson(json['returnShipment']),
+      returnConfirmed: json['followUp'] != null,
       status: json['status'] as String? ?? 'pending',
       buyerRefundAmount: (json['buyerRefundAmount'] as num?)?.toDouble(),
       buyerRefundCurrency: json['buyerRefundCurrency'] as String?,
@@ -90,4 +101,7 @@ class RefundRequestModel {
   bool get isPending => status == 'pending';
   bool get isApproved => status == 'approved';
   bool get isRejected => status == 'rejected';
+
+  /// Approved and not yet confirmed back by the seller: tracking can be added or corrected.
+  bool get canAddReturnTracking => isApproved && !returnConfirmed;
 }

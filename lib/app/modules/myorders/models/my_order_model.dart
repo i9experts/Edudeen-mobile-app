@@ -120,6 +120,7 @@ class OrderModel {
       case 'processing':        return 'Processing';
       case 'shipped':           return 'Shipped';
       case 'partially_shipped': return 'Part. Shipped';
+      case 'delivered':         return 'Delivered';
       case 'completed':         return 'Completed';
       case 'cancelled':         return 'Cancelled';
       default:                  return orderStatus;
@@ -128,6 +129,7 @@ class OrderModel {
 
   Color get statusColor {
     switch (orderStatus) {
+      case 'delivered':
       case 'completed':         return const Color(0xFF22C55E);
       case 'shipped':
       case 'partially_shipped': return const Color(0xFF3B82F6);

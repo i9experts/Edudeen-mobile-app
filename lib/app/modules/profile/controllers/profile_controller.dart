@@ -136,11 +136,6 @@ class ProfileController extends GetxController {
           onTap: chooseLanguage,
         ),
         SettingsTile(
-          icon: AppIcons.messageIcon,
-          title: 'Chat with Edudeen'.tr,
-          onTap: () => Get.toNamed(Routes.supportChat),
-        ),
-        SettingsTile(
           icon: AppIcons.phoneIcon,
           title: 'Help Center'.tr,
           onTap: () => Get.toNamed(Routes.helpCenterView),

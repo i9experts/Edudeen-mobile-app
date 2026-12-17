@@ -109,7 +109,11 @@ class SellerReturnDetail {
     required this.canMarkReceived,
     required this.canMarkReplacementSent,
     required this.currency,
+    this.shipment,
   });
+
+  /// The parcel the buyer says they sent back (carrier, tracking number, note).
+  final ({String carrier, String trackingNumber, String? note})? shipment;
 
   final List<({String id, String name, String type, int quantity, int? downloadCount})> items;
   final String? rejectReason;
@@ -140,6 +144,13 @@ class SellerReturnDetail {
       canMarkReceived: a['canMarkReceived'] == true,
       canMarkReplacementSent: a['canMarkReplacementSent'] == true,
       currency: _s(j['currency']) ?? '',
+      shipment: j['returnShipment'] is Map && _s((j['returnShipment'] as Map)['trackingNumber']) != null
+          ? (
+              carrier: _s((j['returnShipment'] as Map)['carrier']) ?? '',
+              trackingNumber: _s((j['returnShipment'] as Map)['trackingNumber'])!,
+              note: _s((j['returnShipment'] as Map)['note']),
+            )
+          : null,
     );
   }
 }

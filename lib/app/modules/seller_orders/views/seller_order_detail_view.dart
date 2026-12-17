@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/modules/seller_orders/widgets/seller_delivery_card.dart';
 import 'package:book_store_app/app/modules/seller_orders/widgets/courier_widgets.dart';
 import 'package:book_store_app/app/components/custom_app_bar_two.dart';
 import 'package:book_store_app/app/components/custom_refresh_wrapper.dart';
@@ -65,6 +66,7 @@ class SellerOrderDetailView extends StatelessWidget {
                     _Row('Email', order.customerEmail),
                   ],
                 ),
+                if (!order.delivery.isEmpty || order.status == OrderStatus.shipped) ...[gap, SellerDeliveryCard(order: order, controller: ctrl)],
                 if (order.pickupPoint != null) ...[
                   gap,
                   _InfoCard(

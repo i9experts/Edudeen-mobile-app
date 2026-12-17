@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/modules/myorders/widgets/order_delivery_cards.dart';
 import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/app/modules/checkout/widgets/pickup_point_widgets.dart';
@@ -38,6 +39,7 @@ class OrderTrackingView extends StatelessWidget {
           children: [
             // Real status history only (hidden when there is none).
             OrderStatusHistory(order: controller.filteredOrders[index]),
+            OrderDeliveryCards(orderId: controller.filteredOrders[index].orderId),
             if (controller.filteredOrders[index].pickupPoint != null) ...[
               const SizedBox(height: 18),
               LuxeSurface(

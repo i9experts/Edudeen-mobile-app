@@ -92,7 +92,6 @@ import '../modules/wishlist/bindings/wishlist_binding.dart';
 import '../modules/wishlist/views/wishlist_view.dart';
 
 import '../modules/library/views/library_view.dart';
-import '../modules/support_chat/views/support_chat_view.dart';
 
 import '../modules/add_seller_product/bindings/add_seller_product_binding.dart';
 import '../modules/add_seller_product/views/add_seller_product_view.dart';
@@ -454,9 +453,12 @@ class AppPages {
       name: Routes.library,
       page: () => const LibraryView(),
     ),
+    // The Help chatbot was removed from the backend: every old "support chat"
+    // entry (notifications, banners, deep links) now opens the contact form.
     GetPage(
       name: Routes.supportChat,
-      page: () => const SupportChatView(),
+      page: () => ContactUsView(),
+      binding: ContactUsBinding(),
     ),
     GetPage(
       name: Routes.mainHome,

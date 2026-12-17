@@ -53,6 +53,8 @@ class OrderCard extends StatelessWidget {
       onTap: _openDetail,
       badges: [
         if (order.shipByDeadline != null) ShipByBadge(due: order.shipByDeadline!),
+        if (order.delivery.notReceivedOpen)
+          LuxeBadge('Not received', key: Key('notReceivedBadge_${order.id}'), tone: LuxeTone.bad, icon: Icons.report_gmailerrorred_outlined),
         if (order.pickupPoint != null)
           LuxeBadge('Pickup · ${order.pickupPoint!.city}', key: Key('pickupBadge_${order.id}'), tone: LuxeTone.blue, icon: Icons.store_mall_directory_outlined),
         if (order.hold != null) const LuxeBadge('On hold', icon: Icons.pause_circle_outline_rounded),

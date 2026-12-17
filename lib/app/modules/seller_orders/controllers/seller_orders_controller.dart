@@ -247,6 +247,9 @@ class SellerOrder {
   /// carry only its name and city).
   final PickupPoint? pickupPoint;
 
+  /// Pickup handover, failed attempts and the buyer's delivery answer.
+  final SellerDelivery delivery;
+
   const SellerOrder({
     required this.id,
     required this.orderNumber,
@@ -279,6 +282,7 @@ class SellerOrder {
     this.advancePaid,
     this.shipment,
     this.pickupPoint,
+    this.delivery = const SellerDelivery(),
   });
 
   /// Only while the package still has to go out.
@@ -360,6 +364,7 @@ class SellerOrder {
         advancePaid: advancePaid,
         shipment: shipment,
         pickupPoint: pickupPoint,
+        delivery: delivery,
       );
 
   /// Builds the order from the single-order detail answer
@@ -407,6 +412,7 @@ class SellerOrder {
       advancePaid: base.advancePaid,
       shipment: SellerShipment.fromJson(json['shipment']),
       pickupPoint: base.pickupPoint ?? previous.pickupPoint,
+      delivery: SellerDelivery.fromJson(json),
     );
   }
 
@@ -484,6 +490,7 @@ class SellerOrder {
       trust: SellerOrderTrust.fromJson(json['trust']),
       advancePaid: (json['advancePaid'] as num?)?.toDouble(),
       pickupPoint: json['deliveryType'] == 'pickup' ? PickupPoint.fromJson(json['pickupPoint']) : null,
+      delivery: SellerDelivery.fromJson(json),
     );
   }
 

@@ -120,6 +120,36 @@ class SellerOrdersRepository {
     );
   }
 
+  Future<bool> _handover(String url, Map<String, dynamic> body, String fallback) async {
+    try {
+      final res = await _client.post(url, data: body, requiresAuth: true);
+      if (res.data['success'] == true) return true;
+      ToastUtil.showToast(ApiError.msg(res.data['message']) ?? fallback);
+      return false;
+    } on DioException catch (e) {
+      DioExceptionHandler.handleDioException(e);
+      return false;
+    } catch (_) {
+      ToastUtil.showToast(fallback);
+      return false;
+    }
+  }
+
+  /// POST /api/orders/pickup-ready/:orderId {storeId}: the parcel reached the
+  /// pickup point; the buyer gets their collection code.
+  Future<bool> markPickupReady({required String orderId, required String storeId}) =>
+      _handover(ApiConstants.pickupReady(orderId), {'storeId': storeId}, 'Could not mark it ready. Please try again.');
+
+  /// POST /api/orders/pickup-returned/:orderId {storeId}: an uncollected
+  /// parcel came back (allowed only after the collection deadline).
+  Future<bool> markPickupReturned({required String orderId, required String storeId}) =>
+      _handover(ApiConstants.pickupReturned(orderId), {'storeId': storeId}, 'Could not save. Please try again.');
+
+  /// POST /api/orders/delivery-failed/:orderId {storeId, reason 3-200, note?}:
+  /// your own delivery attempt failed (record only; the buyer is told).
+  Future<bool> reportDeliveryFailed({required String orderId, required String storeId, required String reason, String? note}) =>
+      _handover(ApiConstants.deliveryFailed(orderId), {'storeId': storeId, 'reason': reason, if ((note ?? '').isNotEmpty) 'note': note}, 'Could not save the report. Please try again.');
+
   // ─── GET /api/orders/seller-orders/:storeId/:orderId ──────────────────────
   /// One order of this store with the real line quantities, gift note,
   /// courier / tracking and the package's dates. Null when it fails.

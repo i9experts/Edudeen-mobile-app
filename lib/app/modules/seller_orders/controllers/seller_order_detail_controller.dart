@@ -35,6 +35,23 @@ class SellerOrderDetailController extends GetxController {
     _syncToListController(updated);
   }
 
+  Future<bool> _afterAction(Future<bool> Function(String storeId) call) async {
+    final storeId = await AppPreferences.getStoreId();
+    if (storeId == null || storeId.isEmpty) return false;
+    final ok = await call(storeId);
+    if (ok) await loadDetail();
+    return ok;
+  }
+
+  /// The parcel reached the pickup point: the buyer gets a collection code.
+  Future<bool> markPickupReady() => _afterAction((s) => _repo.markPickupReady(orderId: order.value.id, storeId: s));
+
+  /// An uncollected parcel came back to you (after the deadline).
+  Future<bool> markPickupReturned() => _afterAction((s) => _repo.markPickupReturned(orderId: order.value.id, storeId: s));
+
+  /// Your own delivery attempt failed.
+  Future<bool> reportDeliveryFailed(String reason, String? note) => _afterAction((s) => _repo.reportDeliveryFailed(orderId: order.value.id, storeId: s, reason: reason, note: note));
+
   /// Pull to refresh: re-reads this order from the single-order endpoint.
   Future<void> refreshOrder() async {
     await loadDetail();

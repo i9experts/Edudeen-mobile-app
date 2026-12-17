@@ -598,6 +598,19 @@ class _ReturnDetailSheetState extends State<ReturnDetailSheet> {
                 ),
               const SizedBox(height: 4),
               _Timeline(item: item, detail: d),
+              if (d.shipment != null) ...[
+                const SizedBox(height: 10),
+                SellerNoteCard(
+                  key: const Key('buyerReturnShipment'),
+                  tone: LuxeTone.ok,
+                  icon: Icons.local_shipping_outlined,
+                  title: 'Buyer sent it back',
+                  text: [
+                    '${d.shipment!.carrier} · ${d.shipment!.trackingNumber}',
+                    if (d.shipment!.note != null) d.shipment!.note!,
+                  ].join('\n'),
+                ),
+              ],
               if (d.rejectReason != null) ...[
                 const SizedBox(height: 10),
                 SellerNoteCard(
