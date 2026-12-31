@@ -22,7 +22,7 @@ class CustomActionButtons extends StatelessWidget {
     final controller = Get.find<MyOrdersController>();
     final order = controller.filteredOrders[index];
 
-    if (order.isCompleted || order.canReview) {
+    if (order.isCompleted || order.canReview || order.hasRefundableDigital) {
       return Row(
         children: [
           if (order.canReview) ...[

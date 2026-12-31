@@ -295,6 +295,15 @@ class ApiConstants {
   static String productFileProblem(String productId) => '$apiPrefix/products/$productId/file-problem';
   static const String followingStores = '$apiPrefix/store/following';
 
+  // ============ Refund for a broken file, school / institute ============
+  static String refundFileProblem(String orderId) => '$apiPrefix/refund-request/order/$orderId/file-problem';
+  static String orderBillTo(String orderId) => '$apiPrefix/orders/bill-to/$orderId';
+
+  // ============ Practice (online MCQ / short answer for digital products) ============
+  static String practice(String idOrSlug) => '$apiPrefix/practice/$idOrSlug';
+  static String practiceSubmit(String idOrSlug) => '$apiPrefix/practice/$idOrSlug/submit';
+  static const String practiceFromQuiz = '$apiPrefix/practice/from-quiz';
+
   // ============ Seller identity verification (KYC) ============
   static const String sellerKyc = '$apiPrefix/seller/kyc';
   static String sellerKycDocument(String type) => '$apiPrefix/seller/kyc/documents/$type';

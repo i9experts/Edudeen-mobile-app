@@ -38,6 +38,7 @@ class SellerReturnItem {
     required this.isOverdue,
     required this.amount,
     required this.followUpStep,
+    this.edudeenDecides = false,
   });
 
   /// Refund: the RefundRequest _id. Return: `"<orderId>:<itemId>"`.
@@ -64,6 +65,9 @@ class SellerReturnItem {
 
   /// Follow-up tracking: null | item_received | replacement_sent.
   final String? followUpStep;
+
+  /// Reported broken file: only Edudeen approves or rejects it, not the seller.
+  final bool edudeenDecides;
 
   /// `source` path segment for the detail route.
   String get source => kind == ReturnKind.refundRequest ? 'refund' : 'return';
@@ -92,6 +96,7 @@ class SellerReturnItem {
       isOverdue: j['isOverdue'] == true,
       amount: j['amount'] is num ? j['amount'] as num : 0,
       followUpStep: _s(j['followUp']),
+      edudeenDecides: j['edudeenDecides'] == true,
     );
   }
 }

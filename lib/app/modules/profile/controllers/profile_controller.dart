@@ -110,6 +110,11 @@ class ProfileController extends GetxController {
             onTap: () => Get.to(() => const DevicesView()),
           ),
           SettingsTile(
+            icon: AppIcons.billsIcon,
+            title: 'School / institute details'.tr,
+            onTap: () => Get.toNamed(Routes.institute),
+          ),
+          SettingsTile(
             icon: AppIcons.notificationIcon,
             title: 'Stores I follow'.tr,
             onTap: () => Get.toNamed(Routes.following),

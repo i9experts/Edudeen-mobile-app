@@ -5,7 +5,7 @@ import 'package:get/get.dart';
 
 /// One text box of a [LuxeFormSheet].
 class FormSheetField {
-  const FormSheetField({required this.id, required this.label, this.minLength = 0, this.maxLength = 300, this.lines = 1});
+  const FormSheetField({required this.id, required this.label, this.minLength = 0, this.maxLength = 300, this.lines = 1, this.initial = ''});
   final String id;
   final String label;
 
@@ -13,6 +13,9 @@ class FormSheetField {
   final int minLength;
   final int maxLength;
   final int lines;
+
+  /// Text the box starts with (for example the saved value).
+  final String initial;
 }
 
 /// A small bottom-sheet form: text boxes + one button. [onSubmit] gets the
@@ -41,7 +44,7 @@ class LuxeFormSheet extends StatefulWidget {
 }
 
 class _LuxeFormSheetState extends State<LuxeFormSheet> {
-  late final Map<String, TextEditingController> _c = {for (final f in widget.fields) f.id: TextEditingController()};
+  late final Map<String, TextEditingController> _c = {for (final f in widget.fields) f.id: TextEditingController(text: f.initial)};
   bool _busy = false;
   bool _tried = false;
 

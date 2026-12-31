@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/modules/seller/widgets/practice_editor_section.dart';
 import 'package:book_store_app/app/modules/seller/utils/publish_rules.dart';
 import 'package:book_store_app/app/modules/add_seller_product/controllers/add_seller_product_controller.dart';
 import 'package:book_store_app/app/modules/add_seller_product/widgets/digital_file_upload_tile.dart';
@@ -105,6 +106,18 @@ class AddProductDetailsForm extends StatelessWidget {
                 )),
           ),
           gap,
+
+          // ── Online practice (digital only, optional) ────────────────
+          Obx(() {
+            if (controller.isPhysical) return const SizedBox.shrink();
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: SellerFormSection(
+                title: 'Practice questions',
+                child: PracticeEditorSection(draft: controller.practice, problem: controller.practiceProblem.value, onChanged: () => controller.practiceProblem.value = null),
+              ),
+            );
+          }),
 
           // ── Price (digital only — physical prices live per-variant) ──
           Obx(() {

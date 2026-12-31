@@ -84,13 +84,18 @@ class _RequestCard extends StatelessWidget {
             Expanded(child: Text('Refund request'.tr, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: cs.onSurface))),
             LuxeBadge(_statusLabel(r.status), tone: _statusTone(r.status)),
           ]),
+          if (r.fileProblem)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text('Reported broken file. Edudeen decides this refund.'.tr, key: Key('edudeenDecides_${r.id}'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
+            ),
           const SizedBox(height: 6),
           Text(returnReasonLabel(r.reasonCode, r.reason), style: TextStyle(color: cs.onSurface)),
           if ((r.note ?? '').isNotEmpty) Text(r.note!, style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant)),
           if (r.isRejected && (r.resolutionNotes ?? '').isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text('${'Seller said'.tr}: ${r.resolutionNotes}', key: const Key('sellerRejectReason'), style: TextStyle(color: cs.error, fontWeight: FontWeight.w600)),
+              child: Text('${(r.fileProblem ? 'Edudeen said' : 'Seller said').tr}: ${r.resolutionNotes}', key: const Key('sellerRejectReason'), style: TextStyle(color: cs.error, fontWeight: FontWeight.w600)),
             ),
           _ReturnTracking(
             shipment: r.returnShipment,
@@ -250,9 +255,9 @@ class _Form extends GetView<RefundRequestController> {
                   activeColor: Luxe.gold,
                   checkColor: Luxe.onGold,
                   value: c.selectedItemIds.contains(i.itemId),
-                  onChanged: (_) => c.toggleItem(i.itemId),
+                  onChanged: c.isWaitingForFix(i) ? null : (_) => c.toggleItem(i.itemId),
                   title: Text(i.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: Text(i.type == 'digital' ? 'Digital'.tr : 'Physical'.tr),
+                  subtitle: Text(_itemSubtitle(c, i)),
                 ),
             ]),
           ),
@@ -336,4 +341,14 @@ class _Form extends GetView<RefundRequestController> {
           ),
         ]));
   }
+}
+
+String _itemSubtitle(RefundRequestController c, OrderItem i) {
+  final kind = i.type == 'digital' ? 'Digital'.tr : 'Physical'.tr;
+  final o = c.fileOptionFor(i);
+  if (o == null) return kind;
+  if (!o.eligible && o.availableAt != null) {
+    return '$kind · ${'The seller can still fix this file. You can ask for a refund from'.tr} ${AppFormat.date('d MMM', o.availableAt!)}';
+  }
+  return '$kind · ${'Reported broken file. Edudeen decides this refund.'.tr}';
 }

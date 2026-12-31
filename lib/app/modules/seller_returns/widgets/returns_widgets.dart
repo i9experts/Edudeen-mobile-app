@@ -284,6 +284,18 @@ class ReturnCard extends StatelessWidget {
                 child: LinearProgressIndicator(color: Luxe.goldDeep),
               );
             }
+            if (item.isOpen && item.edudeenDecides) {
+              return const Padding(
+                padding: EdgeInsets.only(top: 12),
+                child: SellerNoteCard(
+                  key: Key('edudeenDecidesNote'),
+                  tone: LuxeTone.blue,
+                  icon: Icons.gavel_rounded,
+                  title: 'Edudeen decides this one',
+                  text: 'The buyer reported a broken file and it was not fixed in 3 days. Edudeen will approve or reject this refund.',
+                ),
+              );
+            }
             if (item.isOpen) {
               return Padding(
                 padding: const EdgeInsets.only(top: 12),

@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/modules/seller/models/practice_draft.dart';
 import 'dart:async';
 import 'package:book_store_app/utils/price_rules.dart';
 import 'dart:io';
@@ -231,6 +232,10 @@ class AddSellerProductController extends GetxController {
   final RxnString publishFieldsError = RxnString();
   final Rxn<String> resourceType = Rxn<String>();
   String unit = '';
+
+  /// Optional online practice questions (digital products).
+  final PracticeDraft practice = PracticeDraft();
+  final RxnString practiceProblem = RxnString();
 
   void setCoverStyle(String v) {
     coverStyle.value = v;
@@ -553,6 +558,11 @@ class AddSellerProductController extends GetxController {
       ToastUtil.showToast(fieldsError);
       return;
     }
+    practiceProblem.value = isPhysical ? null : practice.validate();
+    if (practiceProblem.value != null) {
+      ToastUtil.showToast(practiceProblem.value!);
+      return;
+    }
     if (publishMode.value != ProductPublishMode.draft && await _planBlocksPublishing()) {
       return;
     }
@@ -666,6 +676,7 @@ class AddSellerProductController extends GetxController {
       classTo: classTo.value,
       resourceType: resourceType.value,
       unit: unit.trim().isEmpty ? null : unit.trim(),
+      practice: practice.toJson(),
     );
   }
 

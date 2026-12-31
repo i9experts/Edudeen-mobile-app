@@ -32,6 +32,9 @@ class RefundRequestModel {
   /// The parcel the buyer sent back, and whether the seller already
   /// confirmed it (then it can no longer be changed).
   final ReturnShipment? returnShipment;
+
+  /// Refund for a reported broken file: only Edudeen decides it.
+  final bool fileProblem;
   final bool returnConfirmed;
   final DateTime createdAt;
   final DateTime? updatedAt;
@@ -59,6 +62,7 @@ class RefundRequestModel {
     this.evidenceImages = const [],
     this.history = const [],
     this.returnShipment,
+    this.fileProblem = false,
     this.returnConfirmed = false,
     required this.createdAt,
     this.updatedAt,
@@ -79,6 +83,7 @@ class RefundRequestModel {
       evidenceImages: (json['evidenceImages'] as List?)?.map((e) => '$e').toList() ?? const [],
       history: [for (final h in (json['history'] as List? ?? const [])) if (h is Map) Map<String, dynamic>.from(h)],
       returnShipment: ReturnShipment.fromJson(json['returnShipment']),
+      fileProblem: json['fileProblem'] == true,
       returnConfirmed: json['followUp'] != null,
       status: json['status'] as String? ?? 'pending',
       buyerRefundAmount: (json['buyerRefundAmount'] as num?)?.toDouble(),
@@ -103,5 +108,24 @@ class RefundRequestModel {
   bool get isRejected => status == 'rejected';
 
   /// Approved and not yet confirmed back by the seller: tracking can be added or corrected.
-  bool get canAddReturnTracking => isApproved && !returnConfirmed;
+  bool get canAddReturnTracking => isApproved && !returnConfirmed && !fileProblem;
+}
+
+/// A downloaded file that may be refunded because the buyer reported it as broken
+/// (GET /api/refund-request/order/:orderId/file-problem). The seller gets 3 days to fix it first.
+class FileRefundOption {
+  const FileRefundOption({required this.itemId, required this.sellerOrderId, required this.eligible, this.availableAt});
+  final String itemId;
+  final String sellerOrderId;
+
+  /// True once the 3 fix days have passed.
+  final bool eligible;
+  final DateTime? availableAt;
+
+  factory FileRefundOption.fromJson(Map j) => FileRefundOption(
+        itemId: '${j['itemId'] ?? ''}',
+        sellerOrderId: '${j['sellerOrderId'] ?? ''}',
+        eligible: j['eligible'] == true,
+        availableAt: j['availableAt'] == null ? null : DateTime.tryParse('${j['availableAt']}')?.toLocal(),
+      );
 }

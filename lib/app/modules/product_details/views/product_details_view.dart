@@ -107,12 +107,25 @@ class ProductDetailsView extends StatelessWidget {
                         order: 1,
                         child: Obx(() {
                           final p = controller.product.value ?? product;
-                          return Wrap(spacing: 8, runSpacing: 6, children: [
+                          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Wrap(spacing: 8, runSpacing: 6, children: [
                             if (p.isOnSale) LuxeBadge(p.activeCampaign!.badgeLabel),
                             LuxeBadge((p.isDigital ? 'Digital' : 'Physical').tr, tone: LuxeTone.blue),
                             if (p.isDigital && kResourceTypes.containsKey(p.resourceType))
                               LuxeBadge(kResourceTypes[p.resourceType]!.tr, key: const Key('resourceTypeBadge'), tone: LuxeTone.gold),
                             if (p.isDigital && p.unit != null) LuxeBadge(p.unit!, key: const Key('unitBadge'), tone: LuxeTone.muted),
+                            ]),
+                            if (p.isDigital && p.hasPractice)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 10),
+                                child: OutlinedButton.icon(
+                                  key: const Key('practiceButton'),
+                                  style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
+                                  onPressed: () => Get.toNamed(Routes.practice, arguments: {'id': p.id}),
+                                  icon: const Icon(Icons.quiz_outlined, size: 18),
+                                  label: Text('${'Practice questions'.tr} (${p.practiceCount})'),
+                                ),
+                              ),
                           ]);
                         }),
                       ),

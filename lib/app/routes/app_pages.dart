@@ -1,3 +1,5 @@
+import 'package:book_store_app/app/modules/institute/views/institute_view.dart';
+import 'package:book_store_app/app/modules/practice/views/practice_view.dart';
 import 'package:book_store_app/app/modules/wallet/wallet_view.dart';
 import 'package:book_store_app/app/modules/seller_cod_rules/views/seller_cod_rules_view.dart';
 import 'package:book_store_app/app/modules/following/views/following_view.dart';
@@ -316,6 +318,8 @@ class AppPages {
     GetPage(name: Routes.following, page: () => const FollowingView()),
     GetPage(name: Routes.sellerCourseAnnouncements, page: () => const CourseAnnouncementsView()),
     GetPage(name: Routes.sellerVerification, page: () => const SellerVerificationView()),
+    GetPage(name: Routes.institute, page: () => const InstituteView()),
+    GetPage(name: Routes.practice, page: () => const PracticeView()),
     GetPage(name: Routes.shelf, page: () => const ShelfView()),
     GetPage(name: Routes.learningPaths, page: () => const LearningPathsView()),
     GetPage(

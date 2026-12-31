@@ -286,6 +286,9 @@ class SellerProductRepository {
     String? resourceType,
     String? unit,
       Map<String, dynamic>? sampleFile,
+    // Online practice questions. Null leaves them as they are (add: none); [clearPractice] removes them (edit).
+    Map<String, dynamic>? practice,
+    bool clearPractice = false,
 }) async {
     try {
       final body = <String, dynamic>{
@@ -298,6 +301,7 @@ class SellerProductRepository {
         // Edit always sends both so a seller can clear them (the API treats '' as none).
         'resourceType': resourceType ?? '',
         'unit': unit ?? '',
+        if (practice != null) 'practice': practice else if (clearPractice) 'practice': null,
         'price': price,
         'status': status,
         if (scheduledAt != null) 'scheduledAt': scheduledAt,
@@ -452,6 +456,9 @@ class SellerProductRepository {
     String? resourceType,
     String? unit,
       Map<String, dynamic>? sampleFile,
+    // Online practice questions. Null leaves them as they are (add: none); [clearPractice] removes them (edit).
+    Map<String, dynamic>? practice,
+    bool clearPractice = false,
 }) async {
     try {
       final body = <String, dynamic>{
@@ -462,6 +469,7 @@ class SellerProductRepository {
         if (classTo != null) 'classTo': classTo,
         if (resourceType != null) 'resourceType': resourceType,
         if (unit != null) 'unit': unit,
+        if (practice != null) 'practice': practice,
         'price': price,
         'status': status,
         if (scheduledAt != null) 'scheduledAt': scheduledAt,

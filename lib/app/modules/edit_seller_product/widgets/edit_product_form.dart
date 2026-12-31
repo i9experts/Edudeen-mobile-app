@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/modules/seller/widgets/practice_editor_section.dart';
 import 'package:book_store_app/app/modules/add_seller_product/widgets/digital_file_upload_tile.dart';
 import 'package:book_store_app/app/modules/add_seller_product/widgets/product_publish_mode_selector.dart';
 import 'package:book_store_app/app/modules/add_seller_product/widgets/shared_form_widgets.dart';
@@ -79,6 +80,20 @@ class EditProductForm extends StatelessWidget {
           gap,
           SellerFormSection(title: 'Card style & class', child: _PublishFields(controller: controller)),
           gap,
+          if (!controller.isPhysical) ...[
+            SellerFormSection(
+              title: 'Practice questions',
+              child: Obx(() {
+                controller.practiceLoaded.value; // rebuild once the product (and its questions) is read
+                if (controller.practiceReadOnly) {
+                  return Text('This product has ${controller.practiceExistingCount} practice questions. They stay as they are; open the product on the web to change them.', key: const Key('practiceReadOnly'));
+                }
+                if (controller.isLoadingDetails.value) return const SizedBox(height: 24);
+                return PracticeEditorSection(draft: controller.practice, problem: controller.practiceProblem.value, onChanged: () => controller.practiceProblem.value = null);
+              }),
+            ),
+            gap,
+          ],
           if (!controller.isPhysical) ...[
             SellerFormSection(
               title: 'Pricing',

@@ -108,9 +108,15 @@ class SplashScreenController extends GetxController
 
   // ── Navigation ────────────────────────────────────────────────────────────
 
+  bool get _stillOnSplash => Get.currentRoute == Routes.splashScreen;
+
   void _navigate() async {
     await Future.delayed(const Duration(milliseconds: 5200));
+    // Something else already moved the app on (a login, a notification tap, a deep link):
+    // a second offAllNamed here would rebuild that screen's bindings and dispose its controllers.
+    if (isClosed || !_stillOnSplash) return;
     final token = await AppPreferences.getAccessTokenAsync();
+    if (isClosed || !_stillOnSplash) return;
 
     if (token == null || token.isEmpty) {
       // No session — first launch on this device shows the onboarding

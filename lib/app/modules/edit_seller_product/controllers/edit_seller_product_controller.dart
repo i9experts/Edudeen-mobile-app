@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/modules/seller/models/practice_draft.dart';
 import 'dart:async';
 import 'package:book_store_app/utils/price_rules.dart';
 import 'dart:io';
@@ -122,6 +123,16 @@ class EditSellerProductController extends GetxController {
   final RxnString publishFieldsError = RxnString();
   final Rxn<String> resourceType = Rxn<String>();
   String unit = '';
+
+  /// Online practice questions. When the API sent only the counts (no questions), they stay as they are.
+  PracticeDraft practice = PracticeDraft();
+  bool practiceReadOnly = false;
+  int practiceExistingCount = 0;
+  bool _practiceWasSet = false;
+  final RxnString practiceProblem = RxnString();
+
+  /// Bumped when the questions are loaded, so the editor rebuilds with them.
+  final RxInt practiceLoaded = 0.obs;
   final RxBool isLoadingDetails = false.obs;
   final RxBool detailsLoadFailed = false.obs;
 
@@ -226,6 +237,16 @@ class EditSellerProductController extends GetxController {
     classTo.value = PublishRules.knownClass(p['classTo'] as String?);
     resourceType.value = kResourceTypes.containsKey(p['resourceType']) ? p['resourceType'] as String : null;
     unit = (p['unit'] as String?) ?? '';
+    final pr = p['practice'];
+    final loaded = PracticeDraft.fromProduct(pr);
+    if (loaded != null) {
+      practice = loaded;
+      _practiceWasSet = !loaded.isEmpty;
+    } else if (pr is Map && (int.tryParse('${pr['count']}') ?? 0) > 0) {
+      practiceReadOnly = true;
+      practiceExistingCount = int.tryParse('${pr['count']}') ?? 0;
+    }
+    practiceLoaded.value++;
     final digital = p['digital'];
     final storedSample = digital is Map ? digital['sampleFile'] : null;
     if (storedSample is Map) {
@@ -376,6 +397,11 @@ class EditSellerProductController extends GetxController {
     publishFieldsError.value = fieldsError;
     if (fieldsError != null) {
       ToastUtil.showToast(fieldsError);
+      return;
+    }
+    practiceProblem.value = (isPhysical || practiceReadOnly) ? null : practice.validate();
+    if (practiceProblem.value != null) {
+      ToastUtil.showToast(practiceProblem.value!);
       return;
     }
     // Plan lapse (checklist #4): no activating; drafts can still be saved.
@@ -541,6 +567,8 @@ class EditSellerProductController extends GetxController {
       resourceType: resourceType.value,
       unit: unit.trim().isEmpty ? null : unit.trim(),
       sampleFile: sample.isUploaded ? sample.toSampleJson() : null,
+      practice: practiceReadOnly ? null : practice.toJson(),
+      clearPractice: !practiceReadOnly && practice.isEmpty && _practiceWasSet,
     );
   }
 

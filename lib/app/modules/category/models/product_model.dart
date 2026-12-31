@@ -209,6 +209,11 @@ class ProductModel {
   final String? resourceType;
   final String? unit;
 
+  /// Online practice questions on a digital product (public summary only).
+  final int practiceCount;
+  final int practicePreviewCount;
+  bool get hasPractice => practiceCount > 0;
+
   // Analytics fields
   final int viewCount;
   final int wishlistCount;
@@ -254,6 +259,8 @@ class ProductModel {
     this.coverStyle,
     this.resourceType,
     this.unit,
+    this.practiceCount = 0,
+    this.practicePreviewCount = 0,
     this.activeCampaign,
   });
 
@@ -309,6 +316,8 @@ class ProductModel {
       coverStyle: json['coverStyle']?.toString(),
       resourceType: json['resourceType']?.toString(),
       unit: json['unit']?.toString().trim().isEmpty ?? true ? null : json['unit'].toString().trim(),
+      practiceCount: json['practice'] is Map ? (int.tryParse('${(json['practice'] as Map)['count']}') ?? 0) : 0,
+      practicePreviewCount: json['practice'] is Map ? (int.tryParse('${(json['practice'] as Map)['previewCount']}') ?? 0) : 0,
       activeCampaign: json['activeCampaign'] is Map
           ? ActiveCampaign.fromJson(json['activeCampaign'] as Map<String, dynamic>)
           : null,

@@ -10,6 +10,7 @@ import 'package:book_store_app/app/modules/myorders/widgets/order_info.dart';
 import 'package:book_store_app/app/modules/myorders/widgets/order_items.dart';
 import 'package:book_store_app/app/modules/myorders/widgets/product_detail_summary.dart';
 import 'package:book_store_app/app/modules/myorders/widgets/order_status_history.dart';
+import 'package:book_store_app/app/modules/myorders/widgets/bill_to_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -40,6 +41,7 @@ class OrderTrackingView extends StatelessWidget {
             // Real status history only (hidden when there is none).
             OrderStatusHistory(order: controller.filteredOrders[index]),
             OrderDeliveryCards(orderId: controller.filteredOrders[index].orderId),
+            BillToTile(orderId: controller.filteredOrders[index].orderId),
             if (controller.filteredOrders[index].pickupPoint != null) ...[
               const SizedBox(height: 18),
               LuxeSurface(

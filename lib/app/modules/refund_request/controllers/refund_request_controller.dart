@@ -49,6 +49,9 @@ class RefundRequestController extends GetxController {
   final RxBool statusFailed = false.obs;
   final RxList<RefundRequestModel> existingRequests = <RefundRequestModel>[].obs;
 
+  /// Downloaded files with a reported problem, by item id (refundable after the seller's 3 fix days).
+  final RxMap<String, FileRefundOption> fileOptions = <String, FileRefundOption>{}.obs;
+
   @override
   void onInit() {
     super.onInit();
@@ -56,7 +59,10 @@ class RefundRequestController extends GetxController {
     eligibleStores = order.stores.where(_storeHasReturnableItems).toList();
     if (eligibleStores.length == 1) selectedStore.value = eligibleStores.first;
     loadExistingRequests();
+    loadFileOptions();
   }
+
+  Future<void> loadFileOptions() async => fileOptions.assignAll(await _refunds.fileProblemOptions(order.orderId));
 
   @override
   void onClose() {
@@ -65,13 +71,26 @@ class RefundRequestController extends GetxController {
   }
 
   bool _storeHasReturnableItems(OrderStore s) =>
-      (s.status == 'delivered' || s.status == 'completed') && s.items.any(isItemReturnable);
+      s.items.any(isItemReturnable);
 
   /// Not already returned / refunded, and not in an open or approved request.
-  bool isItemReturnable(OrderItem i) => i.returnStatus == 'none' && !_requestedItemIds.contains(i.itemId);
+  bool isItemReturnable(OrderItem i) =>
+      i.returnStatus == 'none' &&
+      !_requestedItemIds.contains(i.itemId) &&
+      (order.isRefundableDigital(i) || _isDelivered(i));
+
+  bool _isDelivered(OrderItem i) =>
+      order.stores.any((s) => (s.status == 'delivered' || s.status == 'completed') && s.items.any((x) => x.itemId == i.itemId));
 
   Set<String> get _requestedItemIds =>
       existingRequests.where((r) => r.isPending || r.isApproved).expand((r) => r.itemIds).toSet();
+
+  FileRefundOption? fileOptionFor(OrderItem i) => fileOptions[i.itemId];
+
+  /// A reported-file item the seller still has time to fix: cannot be picked yet.
+  bool isWaitingForFix(OrderItem i) => fileOptionFor(i) != null && !fileOptionFor(i)!.eligible;
+
+  bool get selectionHasFileProblem => selectedItems.any((i) => fileOptionFor(i) != null);
 
   List<OrderItem> get returnableItems => selectedStore.value?.items.where(isItemReturnable).toList() ?? const [];
 
@@ -90,7 +109,16 @@ class RefundRequestController extends GetxController {
   }
 
   void toggleItem(String id) {
-    selectedItemIds.contains(id) ? selectedItemIds.remove(id) : selectedItemIds.add(id);
+    final item = returnableItems.where((i) => i.itemId == id).firstOrNull;
+    if (item != null && isWaitingForFix(item)) return;
+    if (selectedItemIds.contains(id)) {
+      selectedItemIds.remove(id);
+    } else {
+      // A reported broken file is refunded on its own; the server refuses it mixed with other items.
+      if (item != null && fileOptionFor(item) != null) selectedItemIds.clear();
+      if (item != null && fileOptionFor(item) == null && selectionHasFileProblem) selectedItemIds.clear();
+      selectedItemIds.add(id);
+    }
     if (!canSendBack) kind.value = 'refund';
     if (reasonCode.value != null && !reasons.any((r) => r.$1 == reasonCode.value)) reasonCode.value = null;
     errors.remove('items');
@@ -143,6 +171,7 @@ class RefundRequestController extends GetxController {
     selectedItemIds.clear();
     if (eligibleStores.length > 1) selectedStore.value = null;
     await loadExistingRequests();
+    await loadFileOptions();
   }
 
   /// Re-reads this order (e.g. after the buyer added return tracking) and refreshes the lists.

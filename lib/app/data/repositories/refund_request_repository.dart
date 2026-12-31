@@ -19,6 +19,22 @@ class RefundRequestRepository {
   /// so a double-tap/retry can't create two refund requests.
   Map<String, dynamic> get _idempotencyHeader => {'Idempotency-Key': _uuid.v4()};
 
+  /// Downloaded files on this order that may be refunded for a reported file problem, by item id.
+  /// An empty map when there are none or the call fails (the normal refund form still works).
+  Future<Map<String, FileRefundOption>> fileProblemOptions(String orderId) async {
+    try {
+      final r = await _client.get(ApiConstants.refundFileProblem(orderId), requiresAuth: true);
+      final d = r.data is Map ? (r.data as Map)['data'] : null;
+      return {
+        if (d is List)
+          for (final e in d)
+            if (e is Map) '${e['itemId']}': FileRefundOption.fromJson(e),
+      };
+    } catch (_) {
+      return const {};
+    }
+  }
+
   /// POST /api/refund-request/:id/return-shipment - the parcel sent back for
   /// an approved request (record only).
   Future<bool> sendReturnShipment(String requestId, {required String carrier, required String trackingNumber, String? note}) async {

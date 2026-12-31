@@ -172,13 +172,21 @@ class OrderModel {
     }
   }
 
-  /// Mirrors `orders.service.ts#returnRequest`'s eligibility rules: at least
-  /// one delivered, physical, not-already-requested line item.
-  bool get canRequestReturn => stores.any(
+  /// Mirrors `orders.service.ts#returnRequest`'s eligibility rules (one delivered, physical,
+  /// not-already-requested line) or a paid digital line, which the refund-request API accepts
+  /// without a delivery step (a digital package stays 'pending').
+  bool get canRequestReturn =>
+      hasRefundableDigital ||
+      stores.any(
         (s) =>
             (s.status == 'delivered' || s.status == 'completed') &&
             s.items.any((i) => i.type == 'physical' && i.returnStatus == 'none'),
       );
+
+  bool isRefundableDigital(OrderItem i) =>
+      isPaid && i.type == 'digital' && i.totalPrice > 0 && i.returnStatus == 'none' && i.status != 'refunded' && i.status != 'cancelled';
+
+  bool get hasRefundableDigital => allItems.any(isRefundableDigital);
 
   /// Order-number or any line-item name match, for the Orders search box.
   bool matchesQuery(String query) {
