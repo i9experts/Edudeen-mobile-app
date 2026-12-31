@@ -162,6 +162,12 @@ void main() {
     app.main();
     await t.pump();
     await waitFor(find.byType(Scaffold), seconds: 45);
+    // Log in only after the splash has left: its own delayed navigation would open the seller home a
+    // second time, and GetX then disposes the new screen's controllers.
+    for (var i = 0; i < 300 && (Get.currentRoute.isEmpty || Get.currentRoute == Routes.splashScreen); i++) {
+      await pumpFor(100);
+    }
+    expect(Get.currentRoute, isNot(Routes.splashScreen), reason: 'splash did not finish');
     await pumpFor(3000);
 
     final course = '${ids['C']}';
