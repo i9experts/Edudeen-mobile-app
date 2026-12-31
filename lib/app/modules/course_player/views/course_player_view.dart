@@ -5,6 +5,7 @@ import 'package:book_store_app/app/routes/app_pages.dart';
 import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
+import 'package:book_store_app/app/modules/course_player/widgets/course_engage_card.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -82,6 +83,13 @@ class CoursePlayerView extends GetView<CoursePlayerController> {
                 children: [
                   const _Media(),
                   const _LessonActions(),
+                  if (controller.currentId.value != null)
+                    CourseEngageCard(
+                      key: ValueKey('engage_${controller.currentId.value}'),
+                      slug: controller.slug,
+                      lessonId: controller.currentId.value!,
+                      positionSeconds: controller.positionSeconds,
+                    ),
                   const _CertificateCard(),
                   Padding(
                     padding: const EdgeInsetsDirectional.fromSTEB(

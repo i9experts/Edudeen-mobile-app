@@ -283,6 +283,8 @@ class SellerProductRepository {
     String? coverStyle,
     String? classFrom,
     String? classTo,
+    String? resourceType,
+    String? unit,
       Map<String, dynamic>? sampleFile,
 }) async {
     try {
@@ -293,6 +295,9 @@ class SellerProductRepository {
         if (coverStyle != null) 'coverStyle': coverStyle,
         if (classFrom != null) 'classFrom': classFrom,
         if (classTo != null) 'classTo': classTo,
+        // Edit always sends both so a seller can clear them (the API treats '' as none).
+        'resourceType': resourceType ?? '',
+        'unit': unit ?? '',
         'price': price,
         'status': status,
         if (scheduledAt != null) 'scheduledAt': scheduledAt,
@@ -444,6 +449,8 @@ class SellerProductRepository {
     String? coverStyle,
     String? classFrom,
     String? classTo,
+    String? resourceType,
+    String? unit,
       Map<String, dynamic>? sampleFile,
 }) async {
     try {
@@ -453,6 +460,8 @@ class SellerProductRepository {
         if (coverStyle != null) 'coverStyle': coverStyle,
         if (classFrom != null) 'classFrom': classFrom,
         if (classTo != null) 'classTo': classTo,
+        if (resourceType != null) 'resourceType': resourceType,
+        if (unit != null) 'unit': unit,
         'price': price,
         'status': status,
         if (scheduledAt != null) 'scheduledAt': scheduledAt,

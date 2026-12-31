@@ -66,6 +66,13 @@ class CoursePlayerController extends GetxController {
     super.onClose();
   }
 
+  /// Playback position in whole seconds for video / audio lessons (saved with a note), else null.
+  int? positionSeconds() {
+    final v = video;
+    if (v == null || !v.value.isInitialized) return null;
+    return v.value.position.inSeconds;
+  }
+
   List<CourseLessonRef> get lessons => course.value?.lessons ?? const [];
   int get percent => lessons.isEmpty ? 0 : (lessons.where((l) => completed.contains(l.id)).length * 100 / lessons.length).round();
   bool isDone(String id) => completed.contains(id);

@@ -111,6 +111,11 @@ class ProfileController extends GetxController {
           ),
           SettingsTile(
             icon: AppIcons.notificationIcon,
+            title: 'Stores I follow'.tr,
+            onTap: () => Get.toNamed(Routes.following),
+          ),
+          SettingsTile(
+            icon: AppIcons.notificationIcon,
             title: 'Notification Preferences'.tr,
             onTap: () => Get.toNamed(Routes.notificationPreferences),
           ),

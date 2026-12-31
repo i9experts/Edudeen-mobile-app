@@ -1,5 +1,8 @@
 import 'package:book_store_app/app/modules/wallet/wallet_view.dart';
 import 'package:book_store_app/app/modules/seller_cod_rules/views/seller_cod_rules_view.dart';
+import 'package:book_store_app/app/modules/following/views/following_view.dart';
+import 'package:book_store_app/app/modules/seller_course/views/course_announcements_view.dart';
+import 'package:book_store_app/app/modules/seller_verification/views/seller_verification_view.dart';
 import 'package:book_store_app/app/modules/returns/views/my_returns_view.dart';
 import 'package:book_store_app/app/modules/photo_search/controllers/photo_search_controller.dart';
 import 'package:book_store_app/app/modules/photo_search/views/photo_search_view.dart';
@@ -310,6 +313,9 @@ class AppPages {
     GetPage(name: Routes.wallet, page: () => const WalletView()),
     GetPage(name: Routes.myReturns, page: () => const MyReturnsView()),
     GetPage(name: Routes.sellerCodRules, page: () => const SellerCodRulesView()),
+    GetPage(name: Routes.following, page: () => const FollowingView()),
+    GetPage(name: Routes.sellerCourseAnnouncements, page: () => const CourseAnnouncementsView()),
+    GetPage(name: Routes.sellerVerification, page: () => const SellerVerificationView()),
     GetPage(name: Routes.shelf, page: () => const ShelfView()),
     GetPage(name: Routes.learningPaths, page: () => const LearningPathsView()),
     GetPage(

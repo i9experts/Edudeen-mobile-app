@@ -282,6 +282,24 @@ class ApiConstants {
   static const String postexAirwayBill = '$apiPrefix/couriers/postex/airway-bill';
   static const String postexAdvice = '$apiPrefix/couriers/postex/advice';
 
+  // ============ Learner engagement (announcements, notes, ask the teacher) ============
+  static String courseAnnouncements(String idOrSlug) => '$apiPrefix/courses/learn/$idOrSlug/announcements';
+  static String courseLessonNotes(String idOrSlug, String lessonId) => '$apiPrefix/courses/learn/$idOrSlug/lessons/$lessonId/notes';
+  static String courseNote(String idOrSlug, String noteId) => '$apiPrefix/courses/learn/$idOrSlug/notes/$noteId';
+  static String courseLessonQuestions(String idOrSlug, String lessonId) => '$apiPrefix/courses/learn/$idOrSlug/lessons/$lessonId/questions';
+  static String sellerCourseAnnouncements(String storeId, String productId) => '$apiPrefix/courses/seller/$storeId/$productId/announcements';
+  static String sellerCourseAnnouncement(String storeId, String productId, String id) => '$apiPrefix/courses/seller/$storeId/$productId/announcements/$id';
+
+  // ============ Buyer reports and followed stores ============
+  static String productReport(String productId) => '$apiPrefix/products/$productId/report';
+  static String productFileProblem(String productId) => '$apiPrefix/products/$productId/file-problem';
+  static const String followingStores = '$apiPrefix/store/following';
+
+  // ============ Seller identity verification (KYC) ============
+  static const String sellerKyc = '$apiPrefix/seller/kyc';
+  static String sellerKycDocument(String type) => '$apiPrefix/seller/kyc/documents/$type';
+  static const String sellerKycSubmit = '$apiPrefix/seller/kyc/submit';
+
   // ============ Seller cash-on-delivery rules ============
   static String storeCodRules(String storeId) => '$apiPrefix/store/$storeId/cod-rules';
   static const String createRefundRequest = "$apiPrefix/refund-request";

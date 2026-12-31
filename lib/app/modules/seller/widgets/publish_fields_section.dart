@@ -16,6 +16,11 @@ class PublishFieldsSection extends StatelessWidget {
     required this.onClassToChanged,
     required this.classRangeRequired,
     this.errorText,
+    this.showResourceFields = false,
+    this.resourceType,
+    this.unit,
+    this.onResourceTypeChanged,
+    this.onUnitChanged,
   });
 
   final String? coverStyle;
@@ -28,6 +33,13 @@ class PublishFieldsSection extends StatelessWidget {
   /// Digital products need a class range to publish.
   final bool classRangeRequired;
   final String? errorText;
+
+  /// Digital products only: optional kind of resource and chapter / unit.
+  final bool showResourceFields;
+  final String? resourceType;
+  final String? unit;
+  final ValueChanged<String?>? onResourceTypeChanged;
+  final ValueChanged<String>? onUnitChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -110,6 +122,27 @@ class PublishFieldsSection extends StatelessWidget {
             ),
           ],
         ),
+        if (showResourceFields) ...[
+          const SizedBox(height: 16),
+          label('Kind of resource', hint: 'Optional. Lets buyers filter by worksheet, past paper and so on.'),
+          DropdownButtonFormField<String>(
+            key: const Key('resourceType'),
+            initialValue: kResourceTypes.containsKey(resourceType) ? resourceType : null,
+            isExpanded: true,
+            decoration: deco('Kind of resource'),
+            items: [for (final e in kResourceTypes.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
+            onChanged: onResourceTypeChanged,
+          ),
+          const SizedBox(height: 16),
+          label('Chapter / unit', hint: 'Optional, for example "Unit 3: Fractions".'),
+          TextFormField(
+            key: const Key('unitField'),
+            initialValue: unit,
+            maxLength: 80,
+            decoration: deco('Chapter / unit'),
+            onChanged: onUnitChanged,
+          ),
+        ],
         if (errorText != null) ...[
           const SizedBox(height: 8),
           Text(errorText!, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: cs.error)),

@@ -16,6 +16,8 @@ import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
 import 'package:book_store_app/app/modules/premium/views/premium_view.dart';
 import 'package:book_store_app/app/modules/product_details/widgets/buyer_extras_widgets.dart';
+import 'package:book_store_app/app/modules/product_details/widgets/report_sheet.dart';
+import 'package:book_store_app/app/modules/seller/utils/publish_rules.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:book_store_app/app/modules/product_details/widgets/book_versions_section.dart';
@@ -108,6 +110,9 @@ class ProductDetailsView extends StatelessWidget {
                           return Wrap(spacing: 8, runSpacing: 6, children: [
                             if (p.isOnSale) LuxeBadge(p.activeCampaign!.badgeLabel),
                             LuxeBadge((p.isDigital ? 'Digital' : 'Physical').tr, tone: LuxeTone.blue),
+                            if (p.isDigital && kResourceTypes.containsKey(p.resourceType))
+                              LuxeBadge(kResourceTypes[p.resourceType]!.tr, key: const Key('resourceTypeBadge'), tone: LuxeTone.gold),
+                            if (p.isDigital && p.unit != null) LuxeBadge(p.unit!, key: const Key('unitBadge'), tone: LuxeTone.muted),
                           ]);
                         }),
                       ),
@@ -189,7 +194,18 @@ class ProductDetailsView extends StatelessWidget {
                         child: ProductReviewsSection(controller: controller, profileController: profileController),
                       ),
 
-                      const SizedBox(height: 22),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(
+                          key: const Key('reportResource'),
+                          style: TextButton.styleFrom(minimumSize: const Size(48, 48), foregroundColor: cs.onSurfaceVariant),
+                          onPressed: () => ReportSheet.open(product.id),
+                          icon: const Icon(Icons.flag_outlined, size: 18),
+                          label: Text('Report this resource'.tr, style: const TextStyle(fontSize: 13)),
+                        ),
+                      ),
+
+                      const SizedBox(height: 14),
                       const ProductSectionTitle('Related Products'),
                       const SizedBox(height: 8),
                       RecommendedProductList(),

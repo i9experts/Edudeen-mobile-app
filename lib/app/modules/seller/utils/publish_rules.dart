@@ -158,3 +158,22 @@ class ListingRules {
     return null;
   }
 }
+
+/// Kind of digital resource (`Product.resourceType`); value -> label. Optional, used by the buyer browse filter.
+const Map<String, String> kResourceTypes = {
+  'worksheet': 'Worksheet',
+  'lesson': 'Lesson',
+  'assessment': 'Assessment',
+  'activity_game': 'Activity / game',
+  'unit_plan': 'Unit plan',
+  'presentation': 'Presentation',
+  'book_ebook': 'Book / e-book',
+  'past_paper': 'Past paper',
+  'notes': 'Notes',
+  'flashcards': 'Flashcards',
+  'printable': 'Printable',
+  'chart_poster': 'Chart / poster',
+  'certificate': 'Certificate',
+  'planner': 'Planner',
+  'other': 'Other',
+};

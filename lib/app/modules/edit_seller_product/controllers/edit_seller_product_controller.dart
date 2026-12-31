@@ -120,6 +120,8 @@ class EditSellerProductController extends GetxController {
   final Rxn<String> classFrom = Rxn<String>();
   final Rxn<String> classTo = Rxn<String>();
   final RxnString publishFieldsError = RxnString();
+  final Rxn<String> resourceType = Rxn<String>();
+  String unit = '';
   final RxBool isLoadingDetails = false.obs;
   final RxBool detailsLoadFailed = false.obs;
 
@@ -222,6 +224,8 @@ class EditSellerProductController extends GetxController {
     coverStyle.value = PublishRules.knownCoverStyle(p['coverStyle'] as String?);
     classFrom.value = PublishRules.knownClass(p['classFrom'] as String?);
     classTo.value = PublishRules.knownClass(p['classTo'] as String?);
+    resourceType.value = kResourceTypes.containsKey(p['resourceType']) ? p['resourceType'] as String : null;
+    unit = (p['unit'] as String?) ?? '';
     final digital = p['digital'];
     final storedSample = digital is Map ? digital['sampleFile'] : null;
     if (storedSample is Map) {
@@ -534,6 +538,8 @@ class EditSellerProductController extends GetxController {
       coverStyle: coverStyle.value,
       classFrom: classFrom.value,
       classTo: classTo.value,
+      resourceType: resourceType.value,
+      unit: unit.trim().isEmpty ? null : unit.trim(),
       sampleFile: sample.isUploaded ? sample.toSampleJson() : null,
     );
   }

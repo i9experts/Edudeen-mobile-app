@@ -32,7 +32,7 @@ void main() {
   });
 
   test('checklist web paths map to app screens', () {
-    for (final p in ['settings', 'store-builder', 'finance', 'products/add']) {
+    for (final p in ['settings', 'store-builder', 'finance', 'products/add', 'verification']) {
       expect(DashboardChecklistCard.actionFor(p), isNotNull, reason: p);
     }
     expect(DashboardChecklistCard.actionFor('unknown'), isNull);

@@ -141,6 +141,7 @@ class DashboardChecklistCard extends StatelessWidget {
         // Delivery settings live in Store settings (#15).
         'shipping' => () => Get.toNamed(Routes.sellerStoreSettings),
         'inventory' => () => Get.toNamed(Routes.sellerInventory),
+        'verification' => () => Get.toNamed(Routes.sellerVerification),
         _ => null,
       };
 

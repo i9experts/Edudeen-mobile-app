@@ -2,6 +2,7 @@ import 'package:book_store_app/app/bottom_bar/controllers/bottom_navbar_controll
 import 'package:book_store_app/app/bottom_bar/widget/app_nav_bar.dart';
 import 'package:book_store_app/app/modules/library/controllers/library_controller.dart';
 import 'package:book_store_app/app/modules/library/models/library_models.dart';
+import 'package:book_store_app/app/modules/product_details/widgets/report_sheet.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
 import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/core/design/luxe_commerce.dart';
@@ -225,6 +226,16 @@ class _FileCard extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text([if ((file.storeName ?? '').isNotEmpty) file.storeName!, date].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                     Text(AppFormat.ltr('#${file.orderNumber}'), style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+                    if (file.canDownload && !file.isCourse)
+                      GestureDetector(
+                        key: Key('fileProblem_${file.key}'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => ReportSheet.open(file.productId, fileProblem: true),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Text('Report a file problem'.tr, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Luxe.goldDeep)),
+                        ),
+                      ),
                   ],
                 ),
               ),

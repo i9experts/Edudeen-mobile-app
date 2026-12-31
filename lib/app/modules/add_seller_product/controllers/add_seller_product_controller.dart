@@ -229,6 +229,8 @@ class AddSellerProductController extends GetxController {
   final Rxn<String> classFrom = Rxn<String>();
   final Rxn<String> classTo = Rxn<String>();
   final RxnString publishFieldsError = RxnString();
+  final Rxn<String> resourceType = Rxn<String>();
+  String unit = '';
 
   void setCoverStyle(String v) {
     coverStyle.value = v;
@@ -662,6 +664,8 @@ class AddSellerProductController extends GetxController {
       coverStyle: coverStyle.value,
       classFrom: classFrom.value,
       classTo: classTo.value,
+      resourceType: resourceType.value,
+      unit: unit.trim().isEmpty ? null : unit.trim(),
     );
   }
 

@@ -40,6 +40,13 @@ class CourseBuilderView extends GetView<CourseBuilderController> {
                   onPressed: () => Get.toNamed(Routes.sellerStudents, arguments: {'productId': controller.productId}),
                   icon: const Icon(Icons.people_alt_outlined),
                 ),
+                IconButton(
+                  key: const Key('openAnnouncements'),
+                  tooltip: 'Announcements',
+                  style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
+                  onPressed: () => Get.toNamed(Routes.sellerCourseAnnouncements, arguments: {'productId': controller.productId}),
+                  icon: const Icon(Icons.campaign_outlined),
+                ),
               ],
             ),
             body: controller.isLoading.value

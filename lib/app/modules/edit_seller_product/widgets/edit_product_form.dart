@@ -347,6 +347,11 @@ class _PublishFields extends StatelessWidget {
         onClassToChanged: controller.setClassTo,
         classRangeRequired: !controller.isPhysical,
         errorText: controller.publishFieldsError.value,
+        showResourceFields: !controller.isPhysical,
+        resourceType: controller.resourceType.value,
+        unit: controller.unit,
+        onResourceTypeChanged: (v) => controller.resourceType.value = v,
+        onUnitChanged: (v) => controller.unit = v,
       );
     });
   }

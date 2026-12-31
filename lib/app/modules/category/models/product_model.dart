@@ -205,6 +205,10 @@ class ProductModel {
   /// Null when the API does not send it.
   final String? coverStyle;
 
+  /// Optional kind of digital resource (worksheet, past_paper, ...) and the chapter / unit it covers.
+  final String? resourceType;
+  final String? unit;
+
   // Analytics fields
   final int viewCount;
   final int wishlistCount;
@@ -248,6 +252,8 @@ class ProductModel {
     this.storeLogo,
     this.storeFollowersCount = 0,
     this.coverStyle,
+    this.resourceType,
+    this.unit,
     this.activeCampaign,
   });
 
@@ -301,6 +307,8 @@ class ProductModel {
       storeLogo: json['storeLogo'] as String?,
       storeFollowersCount: json['storeFollowersCount'] as int? ?? 0,
       coverStyle: json['coverStyle']?.toString(),
+      resourceType: json['resourceType']?.toString(),
+      unit: json['unit']?.toString().trim().isEmpty ?? true ? null : json['unit'].toString().trim(),
       activeCampaign: json['activeCampaign'] is Map
           ? ActiveCampaign.fromJson(json['activeCampaign'] as Map<String, dynamic>)
           : null,
@@ -322,6 +330,8 @@ class ProductModel {
       'purchaseCount': purchaseCount,
       'averageRating': averageRating,
       if (coverStyle != null) 'coverStyle': coverStyle,
+      if (resourceType != null) 'resourceType': resourceType,
+      if (unit != null) 'unit': unit,
       'totalRatings': totalRatings,
       'status': status,
       'createdAt': createdAt.toIso8601String(),
