@@ -1,5 +1,6 @@
 import 'package:book_store_app/app/components/custom_app_bar_two.dart';
 import 'package:book_store_app/app/data/models/practice_models.dart';
+import 'package:book_store_app/app/data/repositories/learning_repository.dart';
 import 'package:book_store_app/app/data/repositories/practice_repository.dart';
 import 'package:book_store_app/core/design/luxe_commerce.dart';
 import 'package:book_store_app/core/design/luxe_widgets.dart';
@@ -110,6 +111,7 @@ class _PracticeViewState extends State<PracticeView> {
     setState(() => _submitting = true);
     try {
       final r = await _repo.submit(_id, _collect());
+      if (r.saved) LearningRepository.notifyChanged(); // the study streak may have moved
       if (mounted) setState(() => _result = r);
     } catch (e) {
       if (mounted) {

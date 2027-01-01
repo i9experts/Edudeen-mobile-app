@@ -2,6 +2,7 @@ import 'package:book_store_app/app/bottom_bar/controllers/bottom_navbar_controll
 import 'package:book_store_app/app/bottom_bar/widget/app_nav_bar.dart';
 import 'package:book_store_app/app/modules/library/controllers/library_controller.dart';
 import 'package:book_store_app/app/modules/library/models/library_models.dart';
+import 'package:book_store_app/app/modules/library/widgets/streak_card.dart';
 import 'package:book_store_app/app/modules/product_details/widgets/report_sheet.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
 import 'package:book_store_app/core/design/luxe.dart';
@@ -47,6 +48,7 @@ class _LibraryViewState extends State<LibraryView> {
                 ],
               ),
             ),
+            const StreakCard(),
             Expanded(
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 250),

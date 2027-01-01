@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/data/repositories/learning_repository.dart';
 import 'dart:async';
 
 import 'package:book_store_app/app/data/repositories/course_repository.dart';
@@ -220,6 +221,7 @@ class CoursePlayerController extends GetxController {
       ToastUtil.showToast(r.error!);
       return;
     }
+    LearningRepository.notifyChanged(); // the study streak may have moved
     final ids = r.data?['completedLessonIds'];
     if (ids is List) {
       completed.assignAll(ids.map((e) => '$e'));

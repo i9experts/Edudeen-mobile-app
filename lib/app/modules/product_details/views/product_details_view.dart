@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/services/product_share.dart';
 import 'package:book_store_app/app/components/recommended_product_list.dart';
 import 'package:book_store_app/app/modules/product_details/controller/product_detail_controller.dart';
 import 'package:book_store_app/app/modules/product_details/widgets/product_details_bottom_bar.dart';
@@ -173,6 +174,33 @@ class ProductDetailsView extends StatelessWidget {
                             style: LuxeButtonStyle.ghost,
                             onPressed: () => Get.toNamed(Routes.productPreviewView, arguments: {'productId': product.id}),
                           ),
+                        ),
+
+                      if (product.slug.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Row(children: [
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                key: const Key('shareWhatsApp'),
+                                style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
+                                onPressed: () async {
+                                  final ok = await ProductShare.whatsApp(name: product.name, slug: product.slug);
+                                  if (!ok) await ProductShare.system(name: product.name, slug: product.slug);
+                                },
+                                icon: const Icon(Icons.chat_outlined, size: 18),
+                                label: Text('Share on WhatsApp'.tr),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            IconButton.outlined(
+                              key: const Key('shareSystem'),
+                              tooltip: 'Share'.tr,
+                              style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
+                              onPressed: () => ProductShare.system(name: product.name, slug: product.slug),
+                              icon: const Icon(Icons.share_outlined, size: 18),
+                            ),
+                          ]),
                         ),
 
                       const SizedBox(height: 16),

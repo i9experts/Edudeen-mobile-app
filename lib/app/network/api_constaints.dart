@@ -295,6 +295,10 @@ class ApiConstants {
   static String productFileProblem(String productId) => '$apiPrefix/products/$productId/file-problem';
   static const String followingStores = '$apiPrefix/store/following';
 
+  // ============ Study streak and daily goal ============
+  static const String learningStreak = '$apiPrefix/learning/streak';
+  static const String learningGoal = '$apiPrefix/learning/goal';
+
   // ============ Refund for a broken file, school / institute ============
   static String refundFileProblem(String orderId) => '$apiPrefix/refund-request/order/$orderId/file-problem';
   static String orderBillTo(String orderId) => '$apiPrefix/orders/bill-to/$orderId';
