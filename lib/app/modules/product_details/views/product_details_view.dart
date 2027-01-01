@@ -117,6 +117,17 @@ class ProductDetailsView extends StatelessWidget {
                               LuxeBadge(kResourceTypes[p.resourceType]!.tr, key: const Key('resourceTypeBadge'), tone: LuxeTone.gold),
                             if (p.isDigital && p.unit != null) LuxeBadge(p.unit!, key: const Key('unitBadge'), tone: LuxeTone.muted),
                             ]),
+                            if (p.isDigital)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 10),
+                                child: OutlinedButton.icon(
+                                  key: const Key('studyBuddyButton'),
+                                  style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
+                                  onPressed: () => Get.toNamed(Routes.studyBuddy, arguments: {'id': p.id, 'name': p.name}),
+                                  icon: const Icon(Icons.auto_awesome_outlined, size: 18),
+                                  label: Text('Ask Study Buddy'.tr),
+                                ),
+                              ),
                             if (p.isDigital && p.hasPractice)
                               Padding(
                                 padding: const EdgeInsets.only(top: 10),

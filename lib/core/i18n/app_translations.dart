@@ -1312,5 +1312,15 @@ class AppTranslations extends Translations {
     'file': 'فائل',
     'files': 'فائلیں',
     'Buy together and save': 'اکٹھا خریدیں اور بچائیں',
+    'Ask Study Buddy': 'اسٹڈی بڈی سے پوچھیں',
+    'Study Buddy': 'اسٹڈی بڈی',
+    'Ask anything about this resource. I will explain step by step.': 'اس مواد کے بارے میں کچھ بھی پوچھیں۔ میں قدم بہ قدم سمجھاؤں گا۔',
+    'Type your question': 'اپنا سوال لکھیں',
+    'Summarize this resource in 5 points': 'اس مواد کا خلاصہ 5 نکات میں بتائیں',
+    'Quiz me with 3 questions, one at a time': 'مجھ سے 3 سوال ایک ایک کر کے پوچھیں',
+    'Explain the hardest part in simple words': 'مشکل حصہ آسان الفاظ میں سمجھائیں',
+    'Thinking…': 'سوچ رہا ہوں…',
+    'Clear chat': 'چیٹ صاف کریں',
+    'Answers may not always be right. Check with your teacher.': 'جوابات ہمیشہ درست نہیں ہو سکتے۔ اپنے استاد سے تصدیق کریں۔',
   };
 }

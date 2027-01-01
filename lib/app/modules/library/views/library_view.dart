@@ -217,18 +217,24 @@ class _FileCard extends StatelessWidget {
         onTap: () => Get.toNamed(Routes.productDetailsView, arguments: {'productId': file.productId}),
         child: Padding(
           padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
+          // The name and order number get the row; everything except the download button sits underneath.
+          child: Column(children: [
+            Row(children: [
               _thumb(context, file.image, Icons.description_outlined, title: file.name),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(file.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, height: 1.25, fontWeight: FontWeight.w600, color: cs.onSurface)),
+                    Text(file.name, key: Key('fileName_${file.key}'), maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, height: 1.25, fontWeight: FontWeight.w600, color: cs.onSurface)),
                     const SizedBox(height: 3),
                     Text([if ((file.storeName ?? '').isNotEmpty) file.storeName!, date].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
-                    Text(AppFormat.ltr('#${file.orderNumber}'), style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+                    // Shrinks rather than breaking the number over two lines on a narrow phone.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(AppFormat.ltr('#${file.orderNumber}'), key: Key('orderNumber_${file.key}'), style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+                    ),
                     if (file.canDownload && !file.isCourse)
                       GestureDetector(
                         key: Key('fileProblem_${file.key}'),
@@ -242,14 +248,11 @@ class _FileCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
-              if (file.canDownload)
+              if (file.canDownload) ...[
+                const SizedBox(width: 8),
                 Obx(() {
                   final busy = c.downloads.isBusy(file.key);
-                  final zipping = c.zipBusy.value == file.key;
-                  final saved = c.offline.isSaved(file.key); // read here so the Obx updates when it changes
-                  return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    // 44 px gold download button; the behaviour is unchanged.
+                  return // 44 px gold download button; the behaviour is unchanged.
                     Semantics(
                       button: true,
                       label: busy ? 'Preparing…'.tr : 'Download'.tr,
@@ -271,7 +274,18 @@ class _FileCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                    ),
+                    );
+                }),
+              ],
+            ]),
+            if (file.canDownload) ...[
+              Obx(() {
+                final busy = c.downloads.isBusy(file.key);
+                final zipping = c.zipBusy.value == file.key;
+                final saved = c.offline.isSaved(file.key); // read here so the Obx updates when it changes
+                return SizedBox(
+                  width: double.infinity,
+                  child: Wrap(alignment: WrapAlignment.end, spacing: 4, children: [
                     // Several files -> one ZIP (B8).
                     if (file.fileCount > 1)
                       TextButton(
@@ -288,16 +302,35 @@ class _FileCard extends StatelessWidget {
                       icon: Icon(saved ? Icons.offline_pin_rounded : Icons.download_for_offline_outlined, size: 16),
                       label: Text(saved ? 'Open offline'.tr : 'Save offline'.tr, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                     ),
-                  ]);
-                })
-              else if (file.unavailable == 'expired')
-                LuxeBadge('Download period ended'.tr, tone: LuxeTone.bad)
-              else if (!file.available)
-                LuxeBadge('No longer available'.tr, tone: LuxeTone.muted)
-              else
-                LuxeBadge('Awaiting payment'.tr, tone: LuxeTone.warn),
-            ],
-          ),
+                  ]),
+                );
+              }),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  key: Key('studyBuddy_${file.key}'),
+                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(44), foregroundColor: Luxe.goldDeep),
+                  onPressed: () => Get.toNamed(Routes.studyBuddy, arguments: {'id': file.productId}),
+                  icon: const Icon(Icons.auto_awesome_outlined, size: 16),
+                  label: Text('Ask Study Buddy'.tr, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                ),
+              ),
+            ] else
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: file.unavailable == 'expired'
+                        ? LuxeBadge('Download period ended'.tr, tone: LuxeTone.bad)
+                        : !file.available
+                            ? LuxeBadge('No longer available'.tr, tone: LuxeTone.muted)
+                            : LuxeBadge('Awaiting payment'.tr, tone: LuxeTone.warn),
+                  ),
+                ),
+              ),
+          ]),
         ),
       ),
     );

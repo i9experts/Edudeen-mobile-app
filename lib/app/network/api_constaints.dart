@@ -301,6 +301,9 @@ class ApiConstants {
   static const String learningStreak = '$apiPrefix/learning/streak';
   static const String learningGoal = '$apiPrefix/learning/goal';
 
+  // ============ Study Buddy (AI chat about an owned resource) ============
+  static String studyBuddy(String idOrSlug) => '$apiPrefix/ai/study-buddy/${Uri.encodeComponent(idOrSlug)}';
+
   // ============ Refund for a broken file, school / institute ============
   static String refundFileProblem(String orderId) => '$apiPrefix/refund-request/order/$orderId/file-problem';
   static String orderBillTo(String orderId) => '$apiPrefix/orders/bill-to/$orderId';

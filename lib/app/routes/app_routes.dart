@@ -125,6 +125,7 @@ abstract class Routes {
   static const sellerVerification = '/seller/verification';
   static const institute = '/institute';
   static const practice = '/practice';
+  static const studyBuddy = '/study-buddy';
   static const sellerCodRules = '/seller/cod-rules';
   static const sellerCourseBuilder = '/seller/course-builder';
   static const sellerStudents = '/seller/students';
