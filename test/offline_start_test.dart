@@ -1,7 +1,10 @@
 import 'dart:convert';
 
 import 'package:book_store_app/app/data/repositories/auth_repository.dart';
+import 'package:book_store_app/app/data/repositories/order_repository.dart';
 import 'package:book_store_app/app/data/services/network_controller.dart';
+import 'package:book_store_app/app/modules/myorders/controllers/my_orders_controller.dart';
+import 'package:book_store_app/app/modules/myorders/models/my_order_model.dart';
 import 'package:book_store_app/shared_prefrences/app_prefrences.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -74,4 +77,51 @@ void main() {
       expect(NetworkController.isOffline, c.$2);
     });
   }
+
+  reconnectTests();
+
+  // Opening the app offline left the Orders count at 0 until a restart.
+  test('orders are fetched again when the phone is back online', () async {
+    await AppPreferences.setTokens(accessToken: 'a', refreshToken: 'r');
+    await AppPreferences.saveUserData(userId: 'u1', name: 'Ayesha', email: 'a@b.pk', role: 'user');
+    final n = Get.put(NetworkController());
+    await Future<void>.delayed(const Duration(milliseconds: 100)); // its own first check
+    n.setConnected(false);
+    final repo = _CountingOrders();
+    Get.put(MyOrdersController(orderRepository: repo));
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(repo.calls, 1);
+    n.setConnected(true);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(repo.calls, 2);
+  });
+}
+
+class _CountingOrders implements OrderRepository {
+  int calls = 0;
+
+  @override
+  Future<List<OrderModel>> getMyOrders({int page = 1, int limit = 20}) async {
+    calls++;
+    return [];
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+void reconnectTests() {
+  test('reconnects goes up only when coming back online', () {
+    final n = NetworkController();
+    expect(n.reconnects.value, 0);
+    n.setConnected(true); // already online
+    expect(n.reconnects.value, 0);
+    n.setConnected(false);
+    n.setConnected(true);
+    expect(n.reconnects.value, 1);
+    n.setConnected(false);
+    n.setConnected(false);
+    n.setConnected(true);
+    expect(n.reconnects.value, 2);
+  });
 }
