@@ -1322,5 +1322,7 @@ class AppTranslations extends Translations {
     'Thinking…': 'سوچ رہا ہوں…',
     'Clear chat': 'چیٹ صاف کریں',
     'Answers may not always be right. Check with your teacher.': 'جوابات ہمیشہ درست نہیں ہو سکتے۔ اپنے استاد سے تصدیق کریں۔',
+    'No internet connection. Please check your network.': 'انٹرنیٹ کنکشن نہیں ہے۔ براہ کرم اپنا نیٹ ورک چیک کریں۔',
+    'Connect to the internet and pull down to refresh': 'انٹرنیٹ سے جڑیں اور ریفریش کرنے کے لیے نیچے کھینچیں',
   };
 }

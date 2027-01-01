@@ -172,6 +172,23 @@ class AppPreferences {
     await prefs.setString(_userNameKey, name);
     await prefs.setString(_userEmailKey, email);
     await prefs.setString(_userRoleKey, role);
+    // Login and account switch do not call getMe, so keep a basic profile for an offline start.
+    // The next getMe replaces it with the full one.
+    await prefs.setString(_cachedUserKey, jsonEncode({'_id': userId, 'name': name, 'email': email, 'role': role}));
+  }
+
+  // The signed-in user's profile as last loaded from the server, so the app can still show who is
+  // signed in when it starts without internet. Wiped with everything else by clearPreference().
+  static const String _cachedUserKey = 'cached_user_json';
+
+  static Future<void> saveCachedUserJson(String json) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_cachedUserKey, json);
+  }
+
+  static Future<String?> getCachedUserJson() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_cachedUserKey);
   }
 
   // Get user ID

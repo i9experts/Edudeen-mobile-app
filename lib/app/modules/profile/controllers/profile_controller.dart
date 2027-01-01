@@ -1,3 +1,5 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'dart:async';
 import 'package:book_store_app/app/modules/security/views/devices_view.dart';
 import 'package:book_store_app/app/data/services/currency_controller.dart';
 import 'package:book_store_app/core/design/luxe_overlays.dart';
@@ -315,8 +317,23 @@ class ProfileController extends GetxController {
     });
   }
 
+  // Set while the saved profile is on screen, to load the real one once the phone is online.
+  StreamSubscription<List<ConnectivityResult>>? _onlineWatch;
+
+  void _reloadWhenOnline() {
+    _onlineWatch ??= Connectivity().onConnectivityChanged.listen((result) {
+      if (!result.contains(ConnectivityResult.none)) loadUserProfile();
+    });
+  }
+
+  void _stopOnlineWatch() {
+    _onlineWatch?.cancel();
+    _onlineWatch = null;
+  }
+
   @override
   void onClose() {
+    _stopOnlineWatch();
     nameController.dispose();
     emailController.dispose();
     phoneController.dispose();
@@ -347,6 +364,7 @@ class ProfileController extends GetxController {
 
       if (token == null || token.isEmpty) {
         debugPrint('No token found, user not logged in');
+        _stopOnlineWatch();
         user.value = null;
         isLoading.value = false;
         return;
@@ -355,6 +373,7 @@ class ProfileController extends GetxController {
       final userData = await _authRepository.getUserProfile(token: token);
 
       if (userData != null) {
+        _stopOnlineWatch();
         user.value = userData;
         _updateControllers();
         if (Get.isRegistered<CurrencyController>()) {
@@ -362,8 +381,16 @@ class ProfileController extends GetxController {
         }
         debugPrint('Profile loaded successfully: ${userData.name}');
       } else {
-        debugPrint('Failed to load profile - userData is null');
-        ToastUtil.showToast('Failed to load profile');
+        // Usually no internet: show who is signed in from the saved profile instead of "Guest".
+        final saved = await _authRepository.cachedMe();
+        if (saved != null) {
+          user.value ??= saved;
+          _updateControllers();
+          _reloadWhenOnline();
+        } else {
+          debugPrint('Failed to load profile - userData is null');
+          ToastUtil.showToast('Failed to load profile');
+        }
       }
     } catch (e) {
       debugPrint('Error loading profile: $e');

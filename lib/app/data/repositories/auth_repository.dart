@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:book_store_app/app/services/offline_library_service.dart';
 import 'dart:async';
 import 'package:book_store_app/app/network/api_error.dart';
@@ -371,12 +372,32 @@ class AuthRepository {
       debugPrint("==================================");
 
       if (response.statusCode == 200 && response.data['success'] == true) {
-        return UserModel.fromJson(response.data['data']);
+        final data = response.data['data'];
+        await _cacheProfile(data);
+        return UserModel.fromJson(data);
       }
 
       return null;
     } catch (e) {
       debugPrint("GetMe error: $e");
+      return null;
+    }
+  }
+
+  Future<void> _cacheProfile(dynamic data) async {
+    try {
+      await AppPreferences.saveCachedUserJson(jsonEncode(data));
+    } catch (_) {/* caching is best effort */}
+  }
+
+  /// The last saved profile; null when none or unreadable.
+  Future<UserModel?> cachedMe() async {
+    try {
+      final raw = await AppPreferences.getCachedUserJson();
+      if (raw == null || raw.isEmpty) return null;
+      final d = jsonDecode(raw);
+      return d is Map<String, dynamic> ? UserModel.fromJson(d) : null;
+    } catch (_) {
       return null;
     }
   }
@@ -392,6 +413,7 @@ class AuthRepository {
       debugPrint("Get Profile Response --> ${response.data}");
 
       if (response.statusCode == 200 && response.data['success'] == true) {
+        await _cacheProfile(response.data['data']);
         return UserModel.fromJson(response.data['data']);
       }
 
