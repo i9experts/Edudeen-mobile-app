@@ -26,6 +26,7 @@ import 'package:book_store_app/shared_prefrences/app_prefrences.dart';
 import 'package:book_store_app/utils/toast_util.dart';
 import 'package:book_store_app/config/resources/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:book_store_app/app/data/services/network_controller.dart';
 import 'package:get/get.dart';
 
 class HomeController extends BaseController {
@@ -163,6 +164,9 @@ class HomeController extends BaseController {
     // tab's per-item remove, Clear Wishlist, cart's "move to wishlist") —
     // re-sync heart icons here whenever that happens, not just on fetch.
     ever(wishlistController.wishlistItems, (_) => _updateFavouriteMap(products));
+    // Back online after a start (or a drop) without internet: load Home again instead of leaving it empty.
+    if (!Get.isRegistered<NetworkController>()) Get.put(NetworkController());
+    ever(Get.find<NetworkController>().reconnects, (_) => refreshHome());
   }
 
   @override

@@ -1,5 +1,6 @@
 
 import 'package:book_store_app/core/base/base_controller.dart';
+import 'package:book_store_app/app/data/services/network_controller.dart';
 import 'package:book_store_app/app/components/custom_confirm_dialog.dart';
 import 'package:book_store_app/app/services/digital_download_service.dart';
 import 'package:book_store_app/app/data/repositories/order_repository.dart';
@@ -37,10 +38,15 @@ class MyOrdersController extends BaseController {
         productId: item.productId,
       );
 
+  Worker? _reconnectWorker;
+
   @override
   void onInit() {
     fetchOrders();
     super.onInit();
+    // The list is loaded once; if that was without internet, load it again when back online.
+    if (!Get.isRegistered<NetworkController>()) Get.put(NetworkController());
+    _reconnectWorker = ever(Get.find<NetworkController>().reconnects, (_) => fetchOrders());
   }
 
   /// Fetch orders from API
@@ -184,6 +190,7 @@ class MyOrdersController extends BaseController {
 
   @override
   void onClose() {
+    _reconnectWorker?.dispose();
     searchController.dispose();
     super.onClose();
   }
