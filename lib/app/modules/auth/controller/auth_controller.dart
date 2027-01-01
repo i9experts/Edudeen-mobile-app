@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:book_store_app/app/modules/security/widgets/login_code_sheet.dart';
 import 'dart:io';
 import 'package:book_store_app/utils/password_rules.dart';
@@ -86,10 +88,37 @@ class AuthController extends BaseController {
       final user = await _authRepository.getMe(token: token);
       if (user != null) {
         currentUser.value = user;
+      } else {
+        // No answer from the server (usually no internet): show the saved profile instead of "Guest"
+        // and refresh it as soon as the phone is online again.
+        currentUser.value = await _authRepository.cachedMe();
+        if (currentUser.value != null) _refreshWhenOnline(token);
       }
     } catch (e) {
       debugPrint('Auth status check error: $e');
     }
+  }
+
+  StreamSubscription<List<ConnectivityResult>>? _onlineWatch;
+
+  void _refreshWhenOnline(String token) {
+    _onlineWatch?.cancel();
+    _onlineWatch = Connectivity().onConnectivityChanged.listen((result) async {
+      // connectivity_plus reports a list of connections.
+      if (result.contains(ConnectivityResult.none)) return;
+      final fresh = currentUser.value == null ? null : await _authRepository.getMe(token: token);
+      // Signed out meanwhile: stop. Server still unreachable: wait for the next change.
+      if (currentUser.value != null && fresh == null) return;
+      _onlineWatch?.cancel();
+      _onlineWatch = null;
+      if (currentUser.value != null) currentUser.value = fresh;
+    });
+  }
+
+  @override
+  void onClose() {
+    _onlineWatch?.cancel();
+    super.onClose();
   }
 
   /// Toggle password visibility

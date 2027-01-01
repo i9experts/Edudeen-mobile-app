@@ -315,13 +315,13 @@ class _ProductsSection extends StatelessWidget {
                   ),
                   SizedBox(height: BaseSpacing.sm),
                   CustomText(
-                    text: 'No products found',
+                    text: NetworkController.isOffline ? 'No internet connection' : 'No products found',
                     color: Get.theme.colorScheme.onSurfaceVariant,
                     fontSize: AppFontSize.tiny,
                   ),
                   SizedBox(height: BaseSpacing.xxs),
                   CustomText(
-                    text: 'Try a different category or search term',
+                    text: NetworkController.isOffline ? 'Connect to the internet and pull down to refresh' : 'Try a different category or search term',
                     color: Get.theme.colorScheme.onSurfaceVariant,
                     fontSize: AppFontSize.tiny,
                     fontWeight: FontWeight.w400,

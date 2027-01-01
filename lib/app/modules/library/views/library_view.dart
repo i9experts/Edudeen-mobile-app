@@ -13,6 +13,7 @@ import 'package:book_store_app/core/theme/base_spacing.dart';
 import 'package:book_store_app/core/widgets/base_empty_view.dart';
 import 'package:book_store_app/core/widgets/base_error_view.dart';
 import 'package:book_store_app/utils/app_format.dart';
+import 'package:book_store_app/app/data/services/network_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -154,7 +155,7 @@ class _FilesTab extends StatelessWidget {
           return const _ListSkeleton();
         case LibraryLoad.error:
           return BaseErrorView(
-            message: 'Something went wrong. Please try again.'.tr,
+            message: (NetworkController.isOffline ? 'No internet connection. Please check your network.' : 'Something went wrong. Please try again.').tr,
             retryLabel: 'Try again'.tr,
             onRetry: c.loadFiles,
           );
@@ -353,7 +354,7 @@ class _CoursesTab extends StatelessWidget {
           return const _ListSkeleton();
         case LibraryLoad.error:
           return BaseErrorView(
-            message: 'Something went wrong. Please try again.'.tr,
+            message: (NetworkController.isOffline ? 'No internet connection. Please check your network.' : 'Something went wrong. Please try again.').tr,
             retryLabel: 'Try again'.tr,
             onRetry: c.loadCourses,
           );
