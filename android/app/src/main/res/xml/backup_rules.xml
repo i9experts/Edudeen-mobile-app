@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Purchased files saved for offline use stay out of backups: they can be downloaded again. -->
+<full-backup-content>
+    <exclude domain="file" path="offline/"/>
+    <!-- where an earlier build kept them (Flutter's documents folder) -->
+    <exclude domain="root" path="app_flutter/offline/"/>
+</full-backup-content>

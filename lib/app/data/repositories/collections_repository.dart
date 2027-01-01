@@ -23,6 +23,18 @@ class CollectionsRepository {
   /// bundlePrice, savings, discountPercent, products[]}.
   Future<Map?> bundle(String slug) => _get(ApiConstants.bundleBySlug(slug));
 
+  /// GET /api/bundles/for-product/:productId -> up to 3 live bundles that include this product.
+  /// A failure gives an empty list: the product page must not break because of an extra strip.
+  Future<List<Map>> bundlesForProduct(String productId) async {
+    try {
+      final r = await _client.get(ApiConstants.bundlesForProduct(productId), requiresAuth: true);
+      final d = r.data is Map ? (r.data as Map)['data'] : null;
+      return d is List ? d.whereType<Map>().toList() : const [];
+    } catch (_) {
+      return const [];
+    }
+  }
+
   /// GET /api/curated-collections/:slug -> {title, subtitle, description, products[]}.
   Future<Map?> picks(String slug) => _get(ApiConstants.curatedCollection(slug));
 

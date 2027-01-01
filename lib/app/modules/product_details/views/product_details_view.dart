@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/modules/product_details/widgets/bundle_strip.dart';
 import 'package:book_store_app/app/services/product_share.dart';
 import 'package:book_store_app/app/components/recommended_product_list.dart';
 import 'package:book_store_app/app/modules/product_details/controller/product_detail_controller.dart';
@@ -202,6 +203,8 @@ class ProductDetailsView extends StatelessWidget {
                             ),
                           ]),
                         ),
+
+                      BundleStrip(productId: product.id),
 
                       const SizedBox(height: 16),
 

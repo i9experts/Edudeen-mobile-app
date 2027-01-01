@@ -16,6 +16,28 @@ import GoogleMaps
       GMSServices.provideAPIKey(apiKey)
     }
     GeneratedPluginRegistrant.register(with: self)
+    registerBackupChannel()
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+
+  /// Offline library files can be downloaded again, so they must not go to iCloud / device backups.
+  private func registerBackupChannel() {
+    guard let registrar = self.registrar(forPlugin: "EdudeenBackup") else { return }
+    FlutterMethodChannel(name: "edudeen/backup", binaryMessenger: registrar.messenger())
+      .setMethodCallHandler { call, result in
+        guard call.method == "excludeFromBackup", let path = call.arguments as? String else {
+          result(FlutterMethodNotImplemented)
+          return
+        }
+        var url = URL(fileURLWithPath: path, isDirectory: true)
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        do {
+          try url.setResourceValues(values)
+          result(nil)
+        } catch {
+          result(FlutterError(code: "exclude_failed", message: error.localizedDescription, details: nil))
+        }
+      }
   }
 }

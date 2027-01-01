@@ -3,6 +3,7 @@ import 'package:book_store_app/app/bottom_bar/widget/app_nav_bar.dart';
 import 'package:book_store_app/app/modules/library/controllers/library_controller.dart';
 import 'package:book_store_app/app/modules/library/models/library_models.dart';
 import 'package:book_store_app/app/modules/library/widgets/streak_card.dart';
+import 'package:book_store_app/app/services/offline_library_service.dart';
 import 'package:book_store_app/app/modules/product_details/widgets/report_sheet.dart';
 import 'package:book_store_app/app/routes/app_pages.dart';
 import 'package:book_store_app/core/design/luxe.dart';
@@ -44,7 +45,7 @@ class _LibraryViewState extends State<LibraryView> {
                 children: [
                   Text('Library'.tr, style: TextStyle(fontFamily: Luxe.serif, fontSize: 22, height: 1.15, fontWeight: FontWeight.w600, color: cs.onSurface)),
                   const SizedBox(height: 14),
-                  LuxeSegmented(items: ['Files'.tr, 'Courses'.tr], index: _tab, onChanged: (i) => setState(() => _tab = i)),
+                  LuxeSegmented(items: ['Files'.tr, 'Courses'.tr, 'Offline'.tr], index: _tab, onChanged: (i) => setState(() => _tab = i)),
                 ],
               ),
             ),
@@ -52,7 +53,7 @@ class _LibraryViewState extends State<LibraryView> {
             Expanded(
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 250),
-                child: KeyedSubtree(key: ValueKey(_tab), child: _tab == 0 ? _FilesTab(c: c) : _CoursesTab(c: c)),
+                child: KeyedSubtree(key: ValueKey(_tab), child: switch (_tab) { 0 => _FilesTab(c: c), 1 => _CoursesTab(c: c), _ => _OfflineTab(c: c) }),
               ),
             ),
           ],
@@ -246,6 +247,7 @@ class _FileCard extends StatelessWidget {
                 Obx(() {
                   final busy = c.downloads.isBusy(file.key);
                   final zipping = c.zipBusy.value == file.key;
+                  final saved = c.offline.isSaved(file.key); // read here so the Obx updates when it changes
                   return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
                     // 44 px gold download button; the behaviour is unchanged.
                     Semantics(
@@ -278,6 +280,14 @@ class _FileCard extends StatelessWidget {
                         onPressed: zipping ? null : () => c.downloadAll(file),
                         child: Text(zipping ? 'Preparing…'.tr : '${'Download all'.tr} (${file.fileCount})', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                       ),
+                    // Keep a copy on the phone for use without internet.
+                    TextButton.icon(
+                      key: Key('saveOffline_${file.key}'),
+                      style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: Luxe.goldDeep),
+                      onPressed: busy ? null : (saved ? () => c.openOffline(file.key) : () => c.saveOffline(file)),
+                      icon: Icon(saved ? Icons.offline_pin_rounded : Icons.download_for_offline_outlined, size: 16),
+                      label: Text(saved ? 'Open offline'.tr : 'Save offline'.tr, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                    ),
                   ]);
                 })
               else if (file.unavailable == 'expired')
@@ -447,5 +457,55 @@ class _CourseCard extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+// ── Offline ──────────────────────────────────────────────────────────────
+
+/// Files kept on this phone. Works without internet and without loading the library first.
+class _OfflineTab extends StatelessWidget {
+  const _OfflineTab({required this.c});
+  final LibraryController c;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Obx(() {
+      final byKey = <String, List<OfflineFile>>{};
+      for (final f in c.offline.items) {
+        byKey.putIfAbsent(f.key, () => []).add(f);
+      }
+      if (byKey.isEmpty) {
+        return Padding(
+          padding: const EdgeInsets.only(top: BaseSpacing.xxl),
+          child: BaseEmptyView(
+            icon: Icons.download_for_offline_outlined,
+            title: 'Nothing saved on this phone'.tr,
+            subtitle: 'Tap "Save offline" on a file to read it without internet.'.tr,
+          ),
+        );
+      }
+      return ListView(
+        padding: EdgeInsets.fromLTRB(BaseSpacing.md, BaseSpacing.sm, BaseSpacing.md, AppNavBar.bottomInset(context)),
+        children: [
+          Text('${'Using'.tr} ${OfflineLibraryService.sizeLabel(c.offline.totalBytes)} ${'on this phone'.tr}', key: const Key('offlineTotal'), style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+          const SizedBox(height: BaseSpacing.sm),
+          for (final e in byKey.entries) ...[
+            LuxeSurface(
+              key: Key('offline_${e.key}'),
+              child: ListTile(
+                contentPadding: const EdgeInsetsDirectional.only(start: 12, end: 4),
+                leading: const Icon(Icons.offline_pin_rounded, color: Luxe.goldDeep),
+                title: Text(e.value.first.productName, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
+                subtitle: Text('${e.value.length} ${e.value.length == 1 ? 'file'.tr : 'files'.tr} · ${OfflineLibraryService.sizeLabel(e.value.fold(0, (a, f) => a + f.size))} · ${AppFormat.date('d MMM yyyy', e.value.first.savedAt)}'),
+                onTap: () => c.openOffline(e.key),
+                trailing: IconButton(key: Key('removeOffline_${e.key}'), tooltip: 'Remove from this phone'.tr, icon: const Icon(Icons.delete_outline_rounded), onPressed: () => c.removeOffline(e.key)),
+              ),
+            ),
+            const SizedBox(height: BaseSpacing.sm),
+          ],
+        ],
+      );
+    });
   }
 }

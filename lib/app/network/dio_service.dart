@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/services/offline_library_service.dart';
 import 'package:book_store_app/app/network/auth_refresh_interceptor.dart';
 import 'package:book_store_app/app/network/maintenance_interceptor.dart';
 import 'package:book_store_app/app/network/messaging_socket_service.dart';
@@ -90,6 +91,7 @@ class DioService {
       final hasSeenOnboarding = await AppPreferences.getHasSeenOnboarding();
       await AppPreferences.clearPreference();
       await AppPreferences.setHasSeenOnboarding(hasSeenOnboarding);
+      await OfflineLibraryService.instance.clearAll();
       if (Get.isRegistered<MessagingSocketService>()) {
         Get.find<MessagingSocketService>().disconnect();
       }

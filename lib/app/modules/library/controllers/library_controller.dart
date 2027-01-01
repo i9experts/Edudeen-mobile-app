@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/services/offline_library_service.dart';
 import 'package:book_store_app/core/design/luxe_overlays.dart';
 import 'package:book_store_app/utils/toast_util.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -47,6 +48,7 @@ class LibraryController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    offline.load();
     loadAll();
   }
 
@@ -102,6 +104,29 @@ class LibraryController extends GetxController {
       zipBusy.value = null;
     }
   }
+
+  final OfflineLibraryService offline = OfflineLibraryService.instance;
+
+  Future<void> saveOffline(LibraryFile f) => downloads.saveOffline(busyKey: f.key, orderId: f.orderId, productId: f.productId, productName: f.name, offline: offline);
+
+  /// Opens a saved file; one file opens straight away, several ask which.
+  Future<void> openOffline(String key) async {
+    final list = offline.filesOf(key);
+    if (list.isEmpty) return;
+    OfflineFile? pick = list.first;
+    if (list.length > 1) {
+      pick = await LuxeSheet.show<OfflineFile>(
+        title: 'Choose a file'.tr,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          for (final f in list) ListTile(key: Key('offlineFile_${f.relPath}'), title: Text(f.fileName), onTap: () => Get.back(result: f)),
+        ]),
+      );
+    }
+    if (pick == null) return;
+    if (!await offline.open(pick)) ToastUtil.showToast('This file is no longer on the phone.'.tr);
+  }
+
+  Future<void> removeOffline(String key) => offline.remove(key);
 
   Future<void> download(LibraryFile f) => downloads.download(
         busyKey: f.key,

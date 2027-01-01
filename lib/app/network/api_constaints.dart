@@ -127,6 +127,8 @@ class ApiConstants {
   // Deep-linked shelves (R2)
   static String bundleBySlug(String slug) =>
       "$apiPrefix/bundles/public/${Uri.encodeComponent(slug)}";
+  static String bundlesForProduct(String productId) =>
+      "$apiPrefix/bundles/for-product/${Uri.encodeComponent(productId)}";
   static String curatedCollection(String slug) =>
       "$apiPrefix/curated-collections/${Uri.encodeComponent(slug)}";
   static const String learningPaths = "$apiPrefix/learning-paths";

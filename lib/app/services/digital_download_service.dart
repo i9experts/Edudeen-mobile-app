@@ -1,3 +1,5 @@
+import 'package:book_store_app/app/services/offline_library_service.dart';
+import 'package:book_store_app/utils/toast_util.dart';
 import 'package:book_store_app/core/design/luxe_overlays.dart';
 import 'package:book_store_app/core/design/luxe.dart';
 import 'package:book_store_app/core/design/luxe_commerce.dart';
@@ -43,6 +45,51 @@ class DigitalDownloadService {
         final picked = await _pick(files);
         if (picked != null) await _share(picked);
       }
+    } finally {
+      busy.remove(busyKey);
+    }
+  }
+
+  /// Downloads every file of the purchase and keeps it on this phone (for use without internet).
+  /// Returns true when saved. Shows its own messages.
+  Future<bool> saveOffline({
+    required String busyKey,
+    required String orderId,
+    required String productId,
+    required String productName,
+    OfflineLibraryService? offline,
+  }) async {
+    final store = offline ?? OfflineLibraryService.instance;
+    if (busy.contains(busyKey)) return false;
+    busy.add(busyKey);
+    final since = store.generation;
+    bool tooLarge(int bytes) {
+      if (bytes <= store.maxBytes) return false;
+      ToastUtil.showToast('This is too large to keep offline. Use Download instead.'.tr);
+      return true;
+    }
+
+    try {
+      final links = await _repo.getDigitalDownloadLinks(orderId: orderId, productId: productId);
+      if (links.isEmpty) return false;
+      // The server's sizes avoid a useless download; they can be missing, so the real bytes are counted too.
+      if (tooLarge(links.fold<int>(0, (a, f) => a + (f.size ?? 0)))) return false;
+      var total = 0;
+      final sources = <OfflineSource>[];
+      for (final f in links) {
+        final bytes = await _repo.fetchDigitalFileBytes(f);
+        if (bytes == null) return false; // the repository already showed why
+        total += bytes.length;
+        if (tooLarge(total)) return false;
+        sources.add(OfflineSource(fileName: f.fileName, mimeType: f.mimeType, bytes: bytes));
+      }
+      final saved = await store.save(key: busyKey, productId: productId, productName: productName, files: sources, since: since);
+      if (saved.isEmpty) return false; // logged out meanwhile
+      ToastUtil.showToast('Saved on this phone'.tr);
+      return true;
+    } catch (_) {
+      ToastUtil.showToast('Could not save this offline.'.tr);
+      return false;
     } finally {
       busy.remove(busyKey);
     }

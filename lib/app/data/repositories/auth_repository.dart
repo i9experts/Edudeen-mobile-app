@@ -1,3 +1,4 @@
+import 'package:book_store_app/app/services/offline_library_service.dart';
 import 'dart:async';
 import 'package:book_store_app/app/network/api_error.dart';
 import 'package:book_store_app/utils/otp_errors.dart';
@@ -317,6 +318,8 @@ class AuthRepository {
 
   // ================= LOGOUT =================
   Future<void> logout() async {
+    // Files kept for offline use belong to the account that is leaving.
+    await OfflineLibraryService.instance.clearAll();
     // Must run before `clearPreference()` below wipes the user id it reads.
     try {
       await FcmService().signOut();
